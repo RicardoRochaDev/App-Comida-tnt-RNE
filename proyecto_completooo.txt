@@ -1,0 +1,4419 @@
+
+============================================================
+PROYECTO
+============================================================
+
+Ruta: D:\Proyectos\app-react-native-expo
+
+ARCHIVOS INCLUIDOS
+------------------------------------------------------------
+src/app/_layout.tsx
+src/app/(tabs)/_layout.tsx
+src/app/(tabs)/busqueda.tsx
+src/app/(tabs)/index.tsx
+src/app/categoria/[id].tsx
+src/app/categoria/detalle/[id].tsx
+src/components/animated-icon.module.css
+src/components/animated-icon.tsx
+src/components/animated-icon.web.tsx
+src/components/app-tabs.tsx
+src/components/app-tabs.web.tsx
+src/components/detalle/imagen-section.tsx
+src/components/detalle/ingredientes-section.tsx
+src/components/detalle/nutricion-section.tsx
+src/components/detalle/producto-info-section.tsx
+src/components/external-link.tsx
+src/components/hint-row.tsx
+src/components/home/categorias-section.tsx
+src/components/home/etiquetas-section.tsx
+src/components/home/header-section.tsx
+src/components/home/marcas-section.tsx
+src/components/themed-text.tsx
+src/components/themed-view.tsx
+src/components/ui/collapsible.tsx
+src/components/web-badge.tsx
+src/constants/theme.ts
+src/global.css
+src/hooks/use-color-scheme.ts
+src/hooks/use-color-scheme.web.ts
+src/hooks/use-theme.ts
+src/hooks/useCategorias.ts
+src/hooks/useProducto.ts
+src/hooks/useProductos.ts
+src/navigation/routes.ts
+src/services/categorias.ts
+src/services/productos.service.ts
+src/transformers/category-transformer.ts
+src/transformers/search-products.transformer.ts
+yaak/yaak.ev_6QPULRyNps.yaml
+yaak/yaak.ev_fNvz5AqLuY.yaml
+yaak/yaak.fl_dK7GJiNgiP.yaml
+yaak/yaak.fl_DvAr77429K.yaml
+yaak/yaak.fl_FdJnE7o78e.yaml
+yaak/yaak.rq_92LY4moEHY.yaml
+yaak/yaak.rq_aS34QxQE2d.yaml
+yaak/yaak.rq_FTP3jdnAUT.yaml
+yaak/yaak.rq_nmLwEFvvUK.yaml
+yaak/yaak.rq_nRty9Duc4F.yaml
+yaak/yaak.wk_xQLyVQy253.yaml
+.env.local
+app.json
+package.json
+tsconfig.json
+
+
+============================================================
+CONTENIDO DE LOS ARCHIVOS
+============================================================
+
+============================================================
+ARCHIVO: src/app/_layout.tsx
+============================================================
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+
+const queryClient = new QueryClient();
+
+export default function TabLayout() {
+  //return <Slot />;
+  //return <Stack />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: true }} />
+      </Stack>
+    </QueryClientProvider>
+  );
+}
+
+
+============================================================
+ARCHIVO: src/app/(tabs)/_layout.tsx
+============================================================
+
+import { Tabs } from "expo-router";
+import React from "react";
+export default function RootLayout() {
+  //return <Slot />;
+  //return <Stack />;
+  return (
+    <Tabs>
+      <Tabs.Screen
+        name="index"
+        options={{ headerShown: false, title: "Inicio" }}
+      />
+      <Tabs.Screen
+        name="busqueda"
+        options={{ headerShown: false, title: "Busqueda" }}
+      />
+    </Tabs>
+  );
+}
+
+
+============================================================
+ARCHIVO: src/app/(tabs)/busqueda.tsx
+============================================================
+
+//import { useProductos } from "@/hooks/useProductos";
+import { ROUTES } from "@/navigation/routes";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  BarcodeScanningResult,
+  CameraView,
+  useCameraPermissions,
+} from "expo-camera";
+import { router, useRouter } from "expo-router";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
+import { getProduct } from "@/services/productos.service";
+
+type HeaderSectionProps = {
+  handleOpenModal: () => void;
+};
+
+function HeaderSection({ handleOpenModal }: HeaderSectionProps) {
+  return (
+    <View style={styles.headerSection}>
+      <Text style={{ fontSize: 24, fontWeight: "bold" }}>Buscar productos</Text>
+
+      <View style={styles.contenedorBuscador}>
+        {/* <View style={{ flex: 0.7 }}> */}
+        {/* <Ionicons
+            name="search"
+            size={20}
+            color="#a1a1aa"
+            // style={styles.searchIcon}
+          /> */}
+        <TextInput
+          style={styles.buscador}
+          placeholder="Search juices, craft sodas, teas..."
+          placeholderTextColor="#9ca3af"
+        />
+        {/* </View> */}
+        {/* <View style={{ flex: 0.3 }}> */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.scanButton,
+            pressed && styles.scanButtonPressed,
+          ]}
+          onPress={handleOpenModal}
+        >
+          <Ionicons name="barcode-outline" size={26} color="white" />
+        </Pressable>
+        {/* </View> */}
+      </View>
+    </View>
+  );
+}
+
+type ProductosCardProps = {
+  nombre: string;
+  marca: string;
+};
+
+function ProductosCard({ nombre, marca }: ProductosCardProps) {
+  const router = useRouter();
+  return (
+    <View style={styles.productoCard}>
+      <View style={styles.imageContainer}>{/* imagen */}</View>
+
+      <View style={styles.infoContainer}>
+        <View style={styles.topContainer}>
+          <Text>{nombre}</Text>
+          <Text>{marca}</Text>
+        </View>
+
+        <View style={styles.bottomContainer}>
+          <Pressable
+            style={styles.boton}
+            onPress={() =>
+              router.push({ pathname: ROUTES.DETALLE, params: { id: nombre } })
+            }
+          >
+            <Text>Detalle</Text>
+          </Pressable>
+          <Pressable style={styles.boton} onPress={() => {}}>
+            <Text>Boton</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function ProductosSection() {
+  //const { id } = useLocalSearchParams();
+  const productos = [
+    {
+      id: "Agua Mineral 500ml",
+      marca: "EcoVida",
+    },
+    {
+      id: "Jugo de Naranja Orgánico",
+      marca: "PuroSol",
+    },
+    {
+      id: "Kombucha de Arándanos",
+      marca: "BioFlavors",
+    },
+    {
+      id: "Agua Mineral 500mlDDD",
+      marca: "EcoVida",
+    },
+    {
+      id: "Jugo de Naranja OrgánicoDDD",
+      marca: "PuroSol",
+    },
+    {
+      id: "Kombucha de ArándanosDDD",
+      marca: "BioFlavors",
+    },
+  ];
+
+  return (
+    <View style={{ backgroundColor: "#e5c071" }}>
+      {/* <Text> {id}</Text> */}
+      <FlatList
+        data={productos}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ProductosCard nombre={item.id} marca={item.marca} />
+        )}
+      />
+    </View>
+  );
+}
+
+export default function BusquedaScreen() {
+  //const { data } = useProductos("snack");
+
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+
+  // Barcode scan state
+  const [scanState, setScanState] = useState<
+    "idle" | "loading" | "found" | "not_found"
+  >("idle");
+
+  // Aqui voy a ir guardado el id del producto escaneado.
+  const [scannedProductId, setScannedProductId] = useState<string | null>(null);
+
+  const [permission, requestPermission] = useCameraPermissions();
+
+  //Funcion que se ejecuta al presionar el boton de escanear. ////Abre el modal y reinicia el estado del escaneo.
+  const handleOpenModal = () => {
+    //setScanState("idle");
+    setScannedProductId(null);
+    setModalVisible(true);
+  };
+
+  //Funcion que se ejecuta al presionar el boton de cerrar modal. ////Cierra el modal.
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
+
+  const handleRetry = () => {
+    setScanState("idle");
+    setScannedProductId(null);
+  };
+
+  const handleBarcodeScan = async (result: BarcodeScanningResult) => {
+    console.log("Barcode scanned:", result);
+    setScanState("loading");
+
+    setScannedProductId(result.data);
+    try {
+      await getProduct(result.data);
+      setScanState("found");
+    } catch {
+      setScanState("not_found");
+    }
+  };
+
+  const handleGoToProduct = () => {
+    if (!scannedProductId) {
+      return;
+    }
+    handleCloseModal();
+    router.push({
+      pathname: ROUTES.DETALLE,
+      params: { id: scannedProductId },
+    });
+  };
+
+  return (
+    <View style={styles.container}>
+      <HeaderSection handleOpenModal={handleOpenModal} />
+
+      <Modal
+        visible={modalVisible} //Controlo el comportamiento del modal con el estado modalVisible
+        animationType="slide"
+        onRequestClose={handleCloseModal} // Para cerrar el modal con el boton de atras del telefono
+        transparent
+        statusBarTranslucent
+      >
+        <View style={styles.modalContainer}>
+          {/* Modal header */}
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Escanear código de barras</Text>
+            <Pressable onPress={handleCloseModal} style={styles.closeButton}>
+              <Ionicons name="close" size={28} color="#191c1d" />
+            </Pressable>
+          </View>
+
+          {/* Camera area */}
+          {/* Chequeo el estado del permiso de la camara y muestro la cámara o un mensaje de error según corresponda. */}
+          {!permission ? (
+            <View style={styles.permissionContainer}>
+              <ActivityIndicator size="large" color="#00640a" />
+            </View>
+          ) : !permission.granted && permission.canAskAgain ? (
+            <View style={styles.permissionContainer}>
+              <Ionicons name="camera-outline" size={64} color="#d4d4d8" />
+              <Text style={styles.permissionText}>
+                Necesitamos permiso para usar la cámara
+              </Text>
+              <Pressable
+                style={styles.permissionButton}
+                onPress={requestPermission}
+              >
+                <Text style={styles.permissionButtonText}>
+                  Solicitar permiso
+                </Text>
+              </Pressable>
+            </View>
+          ) : !permission.granted && !permission.canAskAgain ? (
+            <View style={styles.permissionContainer}>
+              <Ionicons name="settings-outline" size={64} color="#d4d4d8" />
+              <Text style={styles.permissionText}>
+                El permiso de cámara fue denegado.{"\n"}Habilitalo desde
+                Ajustes.
+              </Text>
+              <Pressable
+                style={styles.permissionButton}
+                onPress={Linking.openSettings}
+              >
+                <Text style={styles.permissionButtonText}>Ir a Ajustes</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={styles.cameraWrapper}>
+              <CameraView
+                style={styles.camera}
+                facing="back"
+                onBarcodeScanned={
+                  scanState === "idle" ? handleBarcodeScan : undefined
+                }
+                barcodeScannerSettings={{
+                  barcodeTypes: [
+                    "aztec",
+                    "ean13",
+                    "ean8",
+                    "qr",
+                    "pdf417",
+                    "upc_e",
+                    "datamatrix",
+                    "code39",
+                    "code93",
+                    "itf14",
+                    "codabar",
+                    "code128",
+                    "upc_a",
+                  ],
+                }}
+              />
+            </View>
+          )}
+
+          {/* Funcion de barras escaneado: {scannedProductId} */}
+          {(scanState === "found" || scanState === "not_found") && (
+            <View
+              style={[
+                styles.resultCard,
+                scanState === "not_found" && styles.resultCardError,
+              ]}
+            >
+              {scanState === "found" ? (
+                <>
+                  <Ionicons name="checkmark-circle" size={36} color="#16a34a" />
+                  <Text style={styles.resultTitle}>Producto encontrado</Text>
+                  <Text style={styles.resultName} numberOfLines={2}>
+                    {scannedProductId}
+                  </Text>
+                  <View style={styles.resultActions}>
+                    <Pressable
+                      style={styles.verProductoButton}
+                      onPress={handleGoToProduct}
+                    >
+                      <Text style={styles.verProductoButtonText}>
+                        Ver producto
+                      </Text>
+                      <Ionicons
+                        name="arrow-forward"
+                        size={18}
+                        color="#ffffff"
+                      />
+                    </Pressable>
+                    <Pressable style={styles.retryButton} onPress={handleRetry}>
+                      <Text style={styles.retryButtonText}>
+                        Volver a escanear
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <Ionicons name="warning-outline" size={36} color="#ef4444" />
+                  <Text style={[styles.resultTitle, { color: "#ef4444" }]}>
+                    Producto no encontrado
+                  </Text>
+                  <Text style={styles.resultName} numberOfLines={2}>
+                    {scannedProductId}
+                  </Text>
+                  <Text style={styles.resultSubtitle}>
+                    Este producto no está en la base de datos
+                  </Text>
+                  <Pressable style={styles.retryButton} onPress={handleRetry}>
+                    <Text style={styles.retryButtonText}>
+                      Volver a escanear
+                    </Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          )}
+        </View>
+      </Modal>
+
+      <ProductosSection />
+      {/* <Text>{JSON.stringify(data?.products[0])}</Text> */}
+    </View>
+  );
+}
+
+// ESTILOS DE LA PANTALLA
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    //justifyContent: "center",
+    padding: 20,
+    flexDirection: "column",
+  },
+
+  //estilos para el header section
+  headerSection: {
+    backgroundColor: "#e57171",
+  },
+  contenedorBuscador: {
+    flexDirection: "row",
+    //flex: 1,
+    alignItems: "center",
+    //backgroundColor: "#4f19e2",
+    //gap: 10,
+  },
+  buscador: {
+    height: 46,
+    backgroundColor: "#f3f4f6",
+    borderRadius: 23,
+    paddingHorizontal: 20,
+    fontSize: 15,
+    color: "#111827",
+    flex: 1,
+  },
+  scanButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: "#00640a",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  scanButtonPressed: {
+    opacity: 0.8,
+  },
+  // searchIcon: {
+  //   position: "absolute",
+  //   left: 16,
+  //   zIndex: 1,
+  // },
+
+  //estilos para el card de producto
+  productoCard: {
+    flexDirection: "row", // imagen | información
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 16,
+    height: 140,
+    marginBottom: 15,
+  },
+
+  imageContainer: {
+    width: 100,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#ff9999", // temporal
+  },
+
+  infoContainer: {
+    flex: 1, //flex padre de topContainer y bottomContainer. Ocupa todo el espacio restante del card después de asignar el ancho fijo a la imagen.
+    padding: 10,
+    backgroundColor: "#99ff99", // temporal
+  },
+
+  topContainer: {
+    flex: 0.6,
+    backgroundColor: "#9999ff", // temporal
+  },
+
+  bottomContainer: {
+    flexDirection: "row",
+    flex: 0.4,
+    gap: 10,
+    backgroundColor: "#ffff99", // temporal
+  },
+  boton: {
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: "#e57171",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  //Modal styles
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "#f8f9fa",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 56,
+    paddingBottom: 16,
+    backgroundColor: "#f8f9fa",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#191c1d",
+  },
+  closeButton: {
+    padding: 4,
+  },
+  permissionContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 16,
+    paddingHorizontal: 40,
+  },
+  permissionText: {
+    fontSize: 16,
+    color: "#71717a",
+    textAlign: "center",
+    lineHeight: 24,
+  },
+  permissionButton: {
+    marginTop: 8,
+    backgroundColor: "#00640a",
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  permissionButtonText: {
+    color: "#ffffff",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  cameraWrapper: {
+    flex: 1,
+    position: "relative",
+  },
+  camera: {
+    flex: 1,
+  },
+  resultCard: {
+    margin: 20,
+    padding: 24,
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    alignItems: "center",
+    gap: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  resultCardError: {
+    borderWidth: 1,
+    borderColor: "#fecaca",
+  },
+  resultTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#191c1d",
+    marginTop: 4,
+  },
+  resultName: {
+    fontSize: 14,
+    color: "#71717a",
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  resultSubtitle: {
+    fontSize: 14,
+    color: "#71717a",
+    textAlign: "center",
+  },
+  resultActions: {
+    width: "100%",
+    gap: 8,
+    marginTop: 8,
+  },
+  verProductoButton: {
+    backgroundColor: "#00640a",
+    borderRadius: 12,
+    paddingVertical: 14,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  verProductoButtonText: {
+    color: "#ffffff",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  retryButton: {
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  retryButtonText: {
+    color: "#00640a",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/app/(tabs)/index.tsx
+============================================================
+
+//import { View } from "react-native-reanimated/lib/typescript/Animated";
+
+import { CategoriasSection } from "@/components/home/categorias-section";
+import { EtiquetasSection } from "@/components/home/etiquetas-section";
+import { HeaderSection } from "@/components/home/header-section";
+import { MarcasSection } from "@/components/home/marcas-section";
+import { ScrollView, StyleSheet } from "react-native";
+
+export default function HomeScreen() {
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <HeaderSection />
+
+      <CategoriasSection />
+
+      <EtiquetasSection />
+
+      <MarcasSection />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1, //Esto permite que el contenedor mida como mínimo el tamaño de la pantalla, pero que pueda estirarse libremente hacia abajo si hay más elementos.
+    //justifyContent: "center",
+    padding: 15,
+    flexDirection: "column",
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/animated-icon.module.css
+============================================================
+
+.expoLogoBackground {
+  background-image: linear-gradient(180deg, #3c9ffe, #0274df);
+  border-radius: 40px;
+  width: 128px;
+  height: 128px;
+}
+
+
+============================================================
+ARCHIVO: src/components/animated-icon.tsx
+============================================================
+
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { Dimensions, StyleSheet, View } from 'react-native';
+import Animated, { Easing, Keyframe } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
+const DURATION = 600;
+
+export function AnimatedSplashOverlay() {
+  const [visible, setVisible] = useState(true);
+
+  if (!visible) return null;
+
+  const splashKeyframe = new Keyframe({
+    0: {
+      transform: [{ scale: INITIAL_SCALE_FACTOR }],
+      opacity: 1,
+    },
+    20: {
+      opacity: 1,
+    },
+    70: {
+      opacity: 0,
+      easing: Easing.elastic(0.7),
+    },
+    100: {
+      opacity: 0,
+      transform: [{ scale: 1 }],
+      easing: Easing.elastic(0.7),
+    },
+  });
+
+  return (
+    <Animated.View
+      entering={splashKeyframe.duration(DURATION).withCallback((finished) => {
+        'worklet';
+        if (finished) {
+          scheduleOnRN(setVisible, false);
+        }
+      })}
+      style={styles.backgroundSolidColor}
+    />
+  );
+}
+
+const keyframe = new Keyframe({
+  0: {
+    transform: [{ scale: INITIAL_SCALE_FACTOR }],
+  },
+  100: {
+    transform: [{ scale: 1 }],
+    easing: Easing.elastic(0.7),
+  },
+});
+
+const logoKeyframe = new Keyframe({
+  0: {
+    transform: [{ scale: 1.3 }],
+    opacity: 0,
+  },
+  40: {
+    transform: [{ scale: 1.3 }],
+    opacity: 0,
+    easing: Easing.elastic(0.7),
+  },
+  100: {
+    opacity: 1,
+    transform: [{ scale: 1 }],
+    easing: Easing.elastic(0.7),
+  },
+});
+
+const glowKeyframe = new Keyframe({
+  0: {
+    transform: [{ rotateZ: '0deg' }],
+  },
+  100: {
+    transform: [{ rotateZ: '7200deg' }],
+  },
+});
+
+export function AnimatedIcon() {
+  return (
+    <View style={styles.iconContainer}>
+      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
+        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
+      </Animated.View>
+
+      <Animated.View entering={keyframe.duration(DURATION)} style={styles.background} />
+      <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
+        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  imageContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  glow: {
+    width: 201,
+    height: 201,
+    position: 'absolute',
+  },
+  iconContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 128,
+    height: 128,
+    zIndex: 100,
+  },
+  image: {
+    position: 'absolute',
+    width: 76,
+    height: 71,
+  },
+  background: {
+    borderRadius: 40,
+    experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
+    width: 128,
+    height: 128,
+    position: 'absolute',
+  },
+  backgroundSolidColor: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#208AEF',
+    zIndex: 1000,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/animated-icon.web.tsx
+============================================================
+
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+import Animated, { Keyframe, Easing } from 'react-native-reanimated';
+
+import classes from './animated-icon.module.css';
+const DURATION = 300;
+
+export function AnimatedSplashOverlay() {
+  return null;
+}
+
+const keyframe = new Keyframe({
+  0: {
+    transform: [{ scale: 0 }],
+  },
+  60: {
+    transform: [{ scale: 1.2 }],
+    easing: Easing.elastic(1.2),
+  },
+  100: {
+    transform: [{ scale: 1 }],
+    easing: Easing.elastic(1.2),
+  },
+});
+
+const logoKeyframe = new Keyframe({
+  0: {
+    opacity: 0,
+  },
+  60: {
+    transform: [{ scale: 1.2 }],
+    opacity: 0,
+    easing: Easing.elastic(1.2),
+  },
+  100: {
+    transform: [{ scale: 1 }],
+    opacity: 1,
+    easing: Easing.elastic(1.2),
+  },
+});
+
+const glowKeyframe = new Keyframe({
+  0: {
+    transform: [{ rotateZ: '-180deg' }, { scale: 0.8 }],
+    opacity: 0,
+  },
+  [DURATION / 1000]: {
+    transform: [{ rotateZ: '0deg' }, { scale: 1 }],
+    opacity: 1,
+    easing: Easing.elastic(0.7),
+  },
+  100: {
+    transform: [{ rotateZ: '7200deg' }],
+  },
+});
+
+export function AnimatedIcon() {
+  return (
+    <View style={styles.iconContainer}>
+      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
+        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
+      </Animated.View>
+
+      <Animated.View style={styles.background} entering={keyframe.duration(DURATION)}>
+        <div className={classes.expoLogoBackground} />
+      </Animated.View>
+
+      <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
+        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    width: '100%',
+    zIndex: 1000,
+    position: 'absolute',
+    top: 128 / 2 + 138,
+  },
+  imageContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  glow: {
+    width: 201,
+    height: 201,
+    position: 'absolute',
+  },
+  iconContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 128,
+    height: 128,
+  },
+  image: {
+    position: 'absolute',
+    width: 76,
+    height: 71,
+  },
+  background: {
+    width: 128,
+    height: 128,
+    position: 'absolute',
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/app-tabs.tsx
+============================================================
+
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import React from 'react';
+import { useColorScheme } from 'react-native';
+
+import { Colors } from '@/constants/theme';
+
+export default function AppTabs() {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+
+  return (
+    <NativeTabs
+      backgroundColor={colors.background}
+      indicatorColor={colors.backgroundElement}
+      labelStyle={{ selected: { color: colors.text } }}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/home.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="explore">
+        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/explore.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
+
+
+============================================================
+ARCHIVO: src/components/app-tabs.web.tsx
+============================================================
+
+import {
+  Tabs,
+  TabList,
+  TabTrigger,
+  TabSlot,
+  TabTriggerSlotProps,
+  TabListProps,
+} from 'expo-router/ui';
+import { SymbolView } from 'expo-symbols';
+import React from 'react';
+import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+
+import { ExternalLink } from './external-link';
+import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
+
+import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+
+export default function AppTabs() {
+  return (
+    <Tabs>
+      <TabSlot style={{ height: '100%' }} />
+      <TabList asChild>
+        <CustomTabList>
+          <TabTrigger name="home" href="/" asChild>
+            <TabButton>Home</TabButton>
+          </TabTrigger>
+          <TabTrigger name="explore" href="/explore" asChild>
+            <TabButton>Explore</TabButton>
+          </TabTrigger>
+        </CustomTabList>
+      </TabList>
+    </Tabs>
+  );
+}
+
+export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+  return (
+    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+      <ThemedView
+        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
+        style={styles.tabButtonView}>
+        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+          {children}
+        </ThemedText>
+      </ThemedView>
+    </Pressable>
+  );
+}
+
+export function CustomTabList(props: TabListProps) {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+
+  return (
+    <View {...props} style={styles.tabListContainer}>
+      <ThemedView type="backgroundElement" style={styles.innerContainer}>
+        <ThemedText type="smallBold" style={styles.brandText}>
+          Expo Starter
+        </ThemedText>
+
+        {props.children}
+
+        <ExternalLink href="https://docs.expo.dev" asChild>
+          <Pressable style={styles.externalPressable}>
+            <ThemedText type="link">Docs</ThemedText>
+            <SymbolView
+              tintColor={colors.text}
+              name={{ ios: 'arrow.up.right.square', web: 'link' }}
+              size={12}
+            />
+          </Pressable>
+        </ExternalLink>
+      </ThemedView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabListContainer: {
+    position: 'absolute',
+    width: '100%',
+    padding: Spacing.three,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  innerContainer: {
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.five,
+    borderRadius: Spacing.five,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexGrow: 1,
+    gap: Spacing.two,
+    maxWidth: MaxContentWidth,
+  },
+  brandText: {
+    marginRight: 'auto',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  tabButtonView: {
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Spacing.three,
+  },
+  externalPressable: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginLeft: Spacing.three,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/detalle/imagen-section.tsx
+============================================================
+
+import { Product } from "@/services/productos.service";
+import { Image, StyleSheet, Text, View } from "react-native";
+
+type ImagenSectionProps = {
+  product: Product;
+};
+
+export function ImagenSection({ product }: ImagenSectionProps) {
+  return (
+    <View style={styles.imagenSection}>
+      <View style={styles.imagenProductoContainer}>
+        {/* Imagen del producto */}
+        {product.image_front_url || product.image_url ? (
+          <Image
+            source={{ uri: product.image_front_url || product.image_url }}
+            style={styles.heroImage}
+            resizeMode="contain"
+          />
+        ) : (
+          <Text>Sin imagen</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  //Estilos de <ImagenSection>
+  imagenSection: {
+    height: 350,
+    backgroundColor: "#F98A7A",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  imagenProductoContainer: {
+    width: 200,
+    height: 280,
+    //backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  /////////////////////////////////////
+  heroImage: {
+    width: "65%",
+    height: "90%",
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/detalle/ingredientes-section.tsx
+============================================================
+
+import { Product } from "@/services/productos.service";
+import { StyleSheet, Text, View } from "react-native";
+
+type IngredientesSectionProps = {
+  product: Product;
+};
+
+export function IngredientesSection({ product }: IngredientesSectionProps) {
+  return (
+    <View style={styles.ingredientesSection}>
+      <View style={styles.ingredientsContainer}>
+        <Text style={styles.sectionTitle}>INGREDIENTS</Text>
+        <Text>{product.ingredients_text}</Text>
+      </View>
+
+      {/* <View style={styles.allergensContainer}>
+        <Text style={styles.sectionTitle}>ALLERGENS</Text>
+        <Text>Contains oats.</Text>
+      </View> */}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  //Estilos de <IngredientesSection>
+  ingredientesSection: {
+    backgroundColor: "#ffffff",
+    borderRadius: 30,
+    padding: 30,
+    flexDirection: "column",
+    gap: 20,
+  },
+
+  ingredientsContainer: {
+    //backgroundColor: "#8fe58f", // temporal
+  },
+
+  allergensContainer: {
+    backgroundColor: "#7bb7ff", // temporal
+  },
+
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    paddingBottom: 10,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/detalle/nutricion-section.tsx
+============================================================
+
+import { Product } from "@/services/productos.service";
+import { StyleSheet, Text, View } from "react-native";
+type NutricionRowProps = {
+  nombre: string;
+  valor: string | number;
+};
+
+function NutricionRow({ nombre, valor }: NutricionRowProps) {
+  return (
+    <View style={styles.nutricionRow}>
+      <Text>{nombre}</Text>
+
+      <Text>{valor}</Text>
+    </View>
+  );
+}
+
+type NutricionSectionProps = {
+  product: Product;
+};
+
+export function NutricionSection({ product }: NutricionSectionProps) {
+  const n = product.nutriments;
+
+  const nutricionFacts = [
+    { nombre: "Energy", valor: `${n["energy-kcal_100g"] ?? "-"} kcal` },
+    { nombre: "Fat", valor: `${n?.fat_100g ?? "-"}g` },
+    { nombre: "Carbohydrate", valor: `${n?.carbohydrates_100g ?? "-"}g` },
+    { nombre: "Fibre", valor: `${n?.fiber_100g ?? "-"}g` },
+    { nombre: "Protein", valor: `${n?.proteins_100g ?? "-"}g` },
+    { nombre: "Salt", valor: `${n?.salt_100g ?? "-"}g` },
+  ];
+
+  return (
+    <View style={styles.nutricionSection}>
+      <Text style={styles.sectionTitle}>NUTRITION VALUES</Text>
+
+      <View style={styles.nutricionListContainer}>
+        {nutricionFacts.map((fact) => (
+          <NutricionRow
+            key={fact.nombre}
+            nombre={fact.nombre}
+            valor={fact.valor}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  //Estilos de <NutricionSection>
+  nutricionSection: {
+    backgroundColor: "#ffffff",
+    borderRadius: 30,
+    padding: 30,
+  },
+
+  nutricionListContainer: {
+    paddingTop: 20,
+    //backgroundColor: "#8fe58f", // temporal
+  },
+
+  nutricionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+  },
+
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    paddingBottom: 10,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/detalle/producto-info-section.tsx
+============================================================
+
+import { Product } from "@/services/productos.service";
+import { StyleSheet, Text, View } from "react-native";
+type ScoreCardProps = {
+  titulo: string;
+  valor: string;
+};
+
+function ScoreCard({ titulo, valor }: ScoreCardProps) {
+  return (
+    <View style={styles.scoreCard}>
+      <Text>{titulo}</Text>
+      <Text>{valor}</Text>
+    </View>
+  );
+}
+type ValorRapidoCardProps = {
+  titulo: string;
+  valor: string;
+};
+
+function ValorRapidoCard({ titulo, valor }: ValorRapidoCardProps) {
+  return (
+    <View style={styles.valorRapidoCard}>
+      <Text>{titulo}</Text>
+      <Text>{valor}</Text>
+    </View>
+  );
+}
+
+type ProductoInfoSectionProps = {
+  product: Product;
+};
+
+export function ProductoInfoSection({ product }: ProductoInfoSectionProps) {
+  //const { id } = useLocalSearchParams();
+
+  const n = product.nutriments;
+  return (
+    <View style={styles.productoInfoSection}>
+      {/* Marca y nombre */}
+      <View style={styles.headerInfoContainer}>
+        {/* <Text>OATLY</Text> */}
+        {product.brands ? (
+          <Text style={styles.brand}>
+            {product.brands.split(",")[0].toUpperCase()}
+          </Text>
+        ) : null}
+        <Text style={{ fontSize: 30, fontWeight: "bold" }}>
+          {product.product_name}
+        </Text>
+      </View>
+
+      {/* Scores */}
+      <View style={styles.scoresContainer}>
+        <ScoreCard titulo="NUTRI-SCORE" valor={product.nutriscore_grade} />
+        {/* <ScoreCard titulo="NOVA GROUP" valor="1" /> */}
+        <ScoreCard titulo="ECO-SCORE" valor={product.ecoscore_grade} />
+      </View>
+
+      {/* Valores rápidos */}
+      <View style={styles.valoresRapidosContainer}>
+        <ValorRapidoCard
+          titulo="ENERGY"
+          valor={`${n?.["energy-kj_100g"] ?? "-"}g`}
+        />
+        <ValorRapidoCard titulo="FAT" valor={`${n?.fat_100g ?? "-"}g`} />
+        <ValorRapidoCard
+          titulo="PROTEIN"
+          valor={`${n?.proteins_100g ?? "-"}g`}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  //Estilos de <ProductoInfoSection>
+  productoInfoSection: {
+    backgroundColor: "#ffffff",
+    borderRadius: 50,
+    padding: 30,
+    flexDirection: "column",
+    gap: 20,
+    marginTop: -50,
+  },
+
+  headerInfoContainer: {
+    //paddingBottom: 20,
+    //backgroundColor: "#e5c071",
+  },
+  //<productoInfoSection> -> <ScoreCard> y su contenedor
+  scoresContainer: {
+    flexDirection: "row",
+    gap: 100,
+    //backgroundColor: "#a87a15",
+  },
+  scoreCard: {
+    flex: 1,
+    backgroundColor: "#f3f4f6",
+    borderRadius: 16,
+    padding: 12,
+    alignItems: "center",
+  },
+  //<productoInfoSection> -> <valorRapidoCard> y su contenedor
+  valoresRapidosContainer: {
+    flexDirection: "row",
+    gap: 10,
+    //backgroundColor: "#a87a15",
+  },
+  valorRapidoCard: {
+    flex: 1,
+    backgroundColor: "#f3f4f6",
+    borderRadius: 16,
+    padding: 12,
+  },
+
+  ////////////////////////////////
+  brand: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#00640a",
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/external-link.tsx
+============================================================
+
+import { Href, Link } from 'expo-router';
+import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
+import { type ComponentProps } from 'react';
+
+type Props = Omit<ComponentProps<typeof Link>, 'href'> & { href: Href & string };
+
+export function ExternalLink({ href, ...rest }: Props) {
+  return (
+    <Link
+      target="_blank"
+      {...rest}
+      href={href}
+      onPress={async (event) => {
+        if (process.env.EXPO_OS !== 'web') {
+          // Prevent the default behavior of linking to the default browser on native.
+          event.preventDefault();
+          // Open the link in an in-app browser.
+          await openBrowserAsync(href, {
+            presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
+          });
+        }
+      }}
+    />
+  );
+}
+
+
+============================================================
+ARCHIVO: src/components/hint-row.tsx
+============================================================
+
+import React, { type ReactNode } from 'react';
+import { View, StyleSheet } from 'react-native';
+
+import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
+
+import { Spacing } from '@/constants/theme';
+
+type HintRowProps = {
+  title?: string;
+  hint?: ReactNode;
+};
+
+export function HintRow({ title = 'Try editing', hint = 'app/index.tsx' }: HintRowProps) {
+  return (
+    <View style={styles.stepRow}>
+      <ThemedText type="small">{title}</ThemedText>
+      <ThemedView type="backgroundSelected" style={styles.codeSnippet}>
+        <ThemedText themeColor="textSecondary">{hint}</ThemedText>
+      </ThemedView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stepRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  codeSnippet: {
+    borderRadius: Spacing.two,
+    paddingVertical: Spacing.half,
+    paddingHorizontal: Spacing.two,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/home/categorias-section.tsx
+============================================================
+
+import { useAllCategorias } from "@/hooks/useCategorias";
+import { ROUTES } from "@/navigation/routes";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+//const categoriasPromise = getCategoriesV3("bebidas");
+const PALETA_DEGRADADOS: [string, string][] = [
+  ["#4EA6FF", "#0088CC"], // Azul
+  ["#FFF0B3", "#F4D03F"], // Amarillo
+  ["#FF5E9C", "#E91E63"], // Rosa
+  ["#FFB347", "#FF8C42"], // Naranja
+  ["#5CD67A", "#1FAA59"], // Verde
+  ["#D9A066", "#B87333"], // Marrón/Panadería
+  ["#7EC8FF", "#4F9DDE"], // Celeste
+  ["#D689FF", "#9B59B6"], // Violeta
+];
+
+type CategoriaCardProps = {
+  nombre: string;
+  tagId: string; // Ej: "en:snacks" o "en:beverages"
+  colores: [string, string];
+};
+
+function CategoriaCard({ nombre, colores, tagId }: CategoriaCardProps) {
+  const router = useRouter();
+  return (
+    <LinearGradient
+      colors={colores}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.categoriaCard}
+    >
+      <Pressable
+        //style={{ padding: 16, backgroundColor: "#9c8193", flex: 1,borderRadius: 15 }}
+        style={{ padding: 16, flex: 1, borderRadius: 15 }}
+        onPress={() =>
+          router.push({ pathname: ROUTES.CATEGORIA, params: { id: tagId } })
+        }
+      >
+        <Text>{nombre.toUpperCase()}</Text>
+      </Pressable>
+    </LinearGradient>
+  );
+}
+
+export function CategoriasSection() {
+  // 1. Llamamos al hook una sola vez renombrando 'data' a 'categorias'
+  const { data: categorias = [], isPending, error } = useAllCategorias();
+
+  // 2. Control de estados de carga y error
+  if (isPending) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#0088CC" />
+        <Text style={styles.loadingText}>Loading categories...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>Failed to load categories.</Text>
+      </View>
+    );
+  }
+
+  // 👇 TESTIGO TEMPORAL: Mira tu terminal de Expo cuando cargue el Home
+  // console.log("=== CANTIDAD DE CATEGORÍAS EN UI ===", categorias.length);
+  // if (categorias.length > 0) {
+  //   console.log("Ejemplo de primera categoría:", categorias[0]);
+  // }
+
+  //console.log("categoríaSSSS:", categorias);
+
+  // 3. Tomamos las primeras 24 categorías de forma segura (ya es un Array limpio gracias al transformer)
+  const topCategorias = categorias.slice(0, 24);
+  //console.log("topCategorias", topCategorias); // Para depuración, puedes eliminarlo después
+
+  return (
+    <View style={{ backgroundColor: "#e5c071" }}>
+      <Text style={{ fontWeight: "bold" }}>CATEGORIES</Text>
+      {/* <Button onPressIn={prueba}> click</Button> */}
+      <View style={styles.grid}>
+        {topCategorias.map((cat, index) => {
+          // Asigna un degradado de la paleta usando el residuo del índice
+          const coloresGradiente =
+            PALETA_DEGRADADOS[index % PALETA_DEGRADADOS.length];
+          return (
+            <CategoriaCard
+              key={cat.id}
+              nombre={cat.name}
+              tagId={cat.id}
+              colores={coloresGradiente}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: {
+    //categoriasContainer y marcas.... Como se organiza los elementos dentro del contenedor de categorías.
+    flexDirection: "row",
+    flexWrap: "wrap", //"Si ya no entran más elementos en la fila, pásalos a la siguiente."
+    gap: 15,
+  },
+  categoriaCard: {
+    // categoriaCard. El estilo de cada tarjeta individual de categoría.
+    width: "47%", //Cada tarjeta ocupa el 47% del ancho del contenedor.
+    height: 150,
+    borderRadius: 15,
+    //overflow: "hidden",
+  },
+  ///NUEVOOOOOOOOOOOOO
+  textoCategoria: {
+    color: "#ffffff",
+    fontWeight: "800",
+    fontSize: 14,
+    textShadowColor: "rgba(0, 0, 0, 0.2)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  centerContainer: {
+    padding: 30,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingText: {
+    marginTop: 8,
+    color: "#666",
+    fontSize: 13,
+  },
+  errorText: {
+    color: "#cc0000",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/home/etiquetas-section.tsx
+============================================================
+
+import { Pressable, StyleSheet, Text, View } from "react-native";
+type EtiquetaProps = {
+  nombre: string;
+};
+function Etiqueta({ nombre }: EtiquetaProps) {
+  return (
+    <Pressable style={styles.etiqueta}>
+      <Text>{nombre}</Text>
+    </Pressable>
+  );
+}
+
+export function EtiquetasSection() {
+  const etiquetas = [
+    "Organic",
+    "Vegan",
+    "Vegetarian",
+    "Gluten-Free",
+    "Kosher",
+    "Low-Carb",
+  ];
+  return (
+    <View style={{ backgroundColor: "#8fe58f" }}>
+      <Text style={{ fontWeight: "bold" }}>ETIQUETAS</Text>
+
+      <View style={styles.etiquetasContainer}>
+        {etiquetas.map((etiqueta) => (
+          <Etiqueta key={etiqueta} nombre={etiqueta} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  etiquetasContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  etiqueta: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: "#d1d1d1",
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/home/header-section.tsx
+============================================================
+
+import { StyleSheet, Text, View } from "react-native";
+
+export function HeaderSection() {
+  return (
+    <View style={{ backgroundColor: "#e57171" }}>
+      <Text>CURATED FLAVORS</Text>
+      <Text style={styles.titulo}>The art of conscious discovery.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  titulo: {
+    fontSize: 32,
+    fontWeight: "bold",
+    //marginBottom: 10,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/home/marcas-section.tsx
+============================================================
+
+import { AppRoute, ROUTES } from "@/navigation/routes";
+import { useRouter } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+type MarcaCardProps = {
+  nombre: string;
+  ruta: AppRoute;
+};
+
+function MarcaCard({ nombre, ruta }: MarcaCardProps) {
+  const router = useRouter();
+
+  return (
+    <Pressable style={[styles.categoriaCard, { backgroundColor: "#9c8193" }]}>
+      <View style={styles.contenidoTarjetaMarca}>
+        <View style={styles.logoMarca} />
+        <Text>{nombre}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+export function MarcasSection() {
+  const marcas = [
+    "Nestlé",
+    "Coca-Cola",
+    "Pepsi",
+    "Danone",
+    "Kellogg's",
+    "Unilever",
+  ];
+  return (
+    <View style={{ backgroundColor: "#7bb7ff" }}>
+      <Text style={{ fontWeight: "bold" }}>MARCAS</Text>
+      <View style={styles.grid}>
+        {marcas.map((marca) => (
+          <MarcaCard key={marca} nombre={marca} ruta={ROUTES.CATEGORIA} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: {
+    //categoriasContainer y marcas.... Como se organiza los elementos dentro del contenedor de categorías.
+    flexDirection: "row",
+    flexWrap: "wrap", //"Si ya no entran más elementos en la fila, pásalos a la siguiente."
+    gap: 15,
+  },
+  categoriaCard: {
+    // categoriaCard. El estilo de cada tarjeta individual de categoría.
+    width: "47%", //Cada tarjeta ocupa el 47% del ancho del contenedor.
+    height: 150,
+    borderRadius: 15,
+    //overflow: "hidden",
+  },
+  contenidoTarjetaMarca: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#d4369f",
+  },
+  logoMarca: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#D9D9D9",
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/themed-text.tsx
+============================================================
+
+import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+
+import { Fonts, ThemeColor } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+export type ThemedTextProps = TextProps & {
+  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  themeColor?: ThemeColor;
+};
+
+export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+  const theme = useTheme();
+
+  return (
+    <Text
+      style={[
+        { color: theme[themeColor ?? 'text'] },
+        type === 'default' && styles.default,
+        type === 'title' && styles.title,
+        type === 'small' && styles.small,
+        type === 'smallBold' && styles.smallBold,
+        type === 'subtitle' && styles.subtitle,
+        type === 'link' && styles.link,
+        type === 'linkPrimary' && styles.linkPrimary,
+        type === 'code' && styles.code,
+        style,
+      ]}
+      {...rest}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  small: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: 500,
+  },
+  smallBold: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: 700,
+  },
+  default: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 500,
+  },
+  title: {
+    fontSize: 48,
+    fontWeight: 600,
+    lineHeight: 52,
+  },
+  subtitle: {
+    fontSize: 32,
+    lineHeight: 44,
+    fontWeight: 600,
+  },
+  link: {
+    lineHeight: 30,
+    fontSize: 14,
+  },
+  linkPrimary: {
+    lineHeight: 30,
+    fontSize: 14,
+    color: '#3c87f7',
+  },
+  code: {
+    fontFamily: Fonts.mono,
+    fontWeight: Platform.select({ android: 700 }) ?? 500,
+    fontSize: 12,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/themed-view.tsx
+============================================================
+
+import { View, type ViewProps } from 'react-native';
+
+import { ThemeColor } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+export type ThemedViewProps = ViewProps & {
+  lightColor?: string;
+  darkColor?: string;
+  type?: ThemeColor;
+};
+
+export function ThemedView({ style, lightColor, darkColor, type, ...otherProps }: ThemedViewProps) {
+  const theme = useTheme();
+
+  return <View style={[{ backgroundColor: theme[type ?? 'background'] }, style]} {...otherProps} />;
+}
+
+
+============================================================
+ARCHIVO: src/components/ui/collapsible.tsx
+============================================================
+
+import { SymbolView } from 'expo-symbols';
+import { PropsWithChildren, useState } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+export function Collapsible({ children, title }: PropsWithChildren & { title: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const theme = useTheme();
+
+  return (
+    <ThemedView>
+      <Pressable
+        style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
+        onPress={() => setIsOpen((value) => !value)}>
+        <ThemedView type="backgroundElement" style={styles.button}>
+          <SymbolView
+            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+            size={14}
+            weight="bold"
+            tintColor={theme.text}
+            style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
+          />
+        </ThemedView>
+
+        <ThemedText type="small">{title}</ThemedText>
+      </Pressable>
+      {isOpen && (
+        <Animated.View entering={FadeIn.duration(200)}>
+          <ThemedView type="backgroundElement" style={styles.content}>
+            {children}
+          </ThemedView>
+        </Animated.View>
+      )}
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  pressedHeading: {
+    opacity: 0.7,
+  },
+  button: {
+    width: Spacing.four,
+    height: Spacing.four,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  content: {
+    marginTop: Spacing.three,
+    borderRadius: Spacing.three,
+    marginLeft: Spacing.four,
+    padding: Spacing.four,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/components/web-badge.tsx
+============================================================
+
+import { version } from 'expo/package.json';
+import { Image } from 'expo-image';
+import React from 'react';
+import { useColorScheme, StyleSheet } from 'react-native';
+
+import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
+
+import { Spacing } from '@/constants/theme';
+
+export function WebBadge() {
+  const scheme = useColorScheme();
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedText type="code" themeColor="textSecondary" style={styles.versionText}>
+        v{version}
+      </ThemedText>
+      <Image
+        source={
+          scheme === 'dark'
+            ? require('@/assets/images/expo-badge-white.png')
+            : require('@/assets/images/expo-badge.png')
+        }
+        style={styles.badgeImage}
+      />
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: Spacing.five,
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  versionText: {
+    textAlign: 'center',
+  },
+  badgeImage: {
+    width: 123,
+    aspectRatio: 123 / 24,
+  },
+});
+
+
+============================================================
+ARCHIVO: src/constants/theme.ts
+============================================================
+
+/**
+ * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
+ * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ */
+
+import '@/global.css';
+
+import { Platform } from 'react-native';
+
+export const Colors = {
+  light: {
+    text: '#000000',
+    background: '#ffffff',
+    backgroundElement: '#F0F0F3',
+    backgroundSelected: '#E0E1E6',
+    textSecondary: '#60646C',
+  },
+  dark: {
+    text: '#ffffff',
+    background: '#000000',
+    backgroundElement: '#212225',
+    backgroundSelected: '#2E3135',
+    textSecondary: '#B0B4BA',
+  },
+} as const;
+
+export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+export const Fonts = Platform.select({
+  ios: {
+    /** iOS `UIFontDescriptorSystemDesignDefault` */
+    sans: 'system-ui',
+    /** iOS `UIFontDescriptorSystemDesignSerif` */
+    serif: 'ui-serif',
+    /** iOS `UIFontDescriptorSystemDesignRounded` */
+    rounded: 'ui-rounded',
+    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
+    mono: 'ui-monospace',
+  },
+  default: {
+    sans: 'normal',
+    serif: 'serif',
+    rounded: 'normal',
+    mono: 'monospace',
+  },
+  web: {
+    sans: 'var(--font-display)',
+    serif: 'var(--font-serif)',
+    rounded: 'var(--font-rounded)',
+    mono: 'var(--font-mono)',
+  },
+});
+
+export const Spacing = {
+  half: 2,
+  one: 4,
+  two: 8,
+  three: 16,
+  four: 24,
+  five: 32,
+  six: 64,
+} as const;
+
+export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const MaxContentWidth = 800;
+
+
+============================================================
+ARCHIVO: src/global.css
+============================================================
+
+:root {
+  --font-display:
+    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+    Segoe UI Symbol, Noto Color Emoji;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+
+
+============================================================
+ARCHIVO: src/hooks/use-color-scheme.ts
+============================================================
+
+export { useColorScheme } from 'react-native';
+
+
+============================================================
+ARCHIVO: src/hooks/use-color-scheme.web.ts
+============================================================
+
+import { useEffect, useState } from 'react';
+import { useColorScheme as useRNColorScheme } from 'react-native';
+
+/**
+ * To support static rendering, this value needs to be re-calculated on the client side for web
+ */
+export function useColorScheme() {
+  const [hasHydrated, setHasHydrated] = useState(false);
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
+
+  const colorScheme = useRNColorScheme();
+
+  if (hasHydrated) {
+    return colorScheme;
+  }
+
+  return 'light';
+}
+
+
+============================================================
+ARCHIVO: src/hooks/use-theme.ts
+============================================================
+
+/**
+ * Learn more about light and dark modes:
+ * https://docs.expo.dev/guides/color-schemes/
+ */
+
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+
+export function useTheme() {
+  const scheme = useColorScheme();
+  const theme = scheme === 'unspecified' ? 'light' : scheme;
+
+  return Colors[theme];
+}
+
+
+============================================================
+ARCHIVO: src/hooks/useCategorias.ts
+============================================================
+
+import { getCategoriesV3 } from "@/services/categorias";
+import { CleanCategory, transformTaxonomyCategories } from '@/transformers/category-transformer';
+import { useQuery } from "@tanstack/react-query";
+
+export function useCategorias(){  
+  const response = useQuery({
+    queryKey: ["categorias"],
+    staleTime: 2_000, 
+    queryFn: function () {
+      return getCategoriesV3("Bebidas");
+    },
+  });
+
+  return response;
+}
+
+
+export function useCategoria(id: string){  
+  const response = useQuery({
+    queryKey: ["categorias", id],
+    staleTime: 5_000, 
+    queryFn: function () {
+      return getCategoriesV3("Bebidas"); //para la IA: esto hay que cambiarlo
+    },
+  });
+
+  return response;
+}
+//////////////////////////////////////////////////////////////////
+
+
+const ROOT_CATEGORIES = [
+  "en:beverages", "en:snacks", "en:dairies", "en:groceries",
+  "en:meats", "en:meals", "en:seafood", "en:sauces",
+  "en:spreads", "en:frozen-foods", "en:breakfasts",
+  "en:desserts", "en:sweet-snacks", "en:salty-snacks"
+].join(",");
+
+export function useAllCategorias() {
+  return useQuery<any, Error, CleanCategory[]>({
+    queryKey: ["categories-v2-taxonomy"],
+    queryFn: async () => {
+      const url = `https://world.openfoodfacts.org/api/v2/taxonomy?tagtype=categories&tags=${ROOT_CATEGORIES}&lc=es`;
+      
+      const response = await fetch(url, {
+        headers: { "User-Agent": "UNTDF TNT 2026" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error HTTP: ${response.status}`);
+      }
+      return response.json();
+    },
+    // 🔥 Ahora usamos el transformador de manera elegante aquí
+    select: transformTaxonomyCategories,
+    staleTime: 1000 * 60 * 60 * 24, // Caché por 24 horas
+  });
+}
+
+
+============================================================
+ARCHIVO: src/hooks/useProducto.ts
+============================================================
+
+import { useQuery } from "@tanstack/react-query";
+import { getProduct } from "../services/productos.service";
+
+export function useProducto(id: string) {
+  return useQuery({
+    queryKey: ["product", id],
+    queryFn: () => getProduct(id),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+
+============================================================
+ARCHIVO: src/hooks/useProductos.ts
+============================================================
+
+
+import { searchProducts } from "@/services/productos.service";
+import { useQuery } from "@tanstack/react-query";
+
+
+
+//Busca productos por categoria. Ej: "en:beverages"
+export function useProductos(categoria: string){  
+  const response = useQuery({
+    queryKey: ["products", categoria],
+    staleTime: 2_000, 
+    queryFn: async () =>{
+      // la función searchProducts es la que hace la llamada a la API para buscar productos por categoria
+      return await searchProducts(categoria); 
+    },
+  });
+
+  return response;
+}
+
+
+// export function useCategoria(id: string){  
+//   const response = useQuery({
+//     queryKey: ["categorias", id],
+//     staleTime: 5_000, 
+//     queryFn: function () {
+//       return getCategoriesV3("Bebidas"); //para la IA: esto hay que cambiarlo
+//     },
+//   });
+
+//   return response;
+// }
+
+
+============================================================
+ARCHIVO: src/navigation/routes.ts
+============================================================
+
+
+export const ROUTES = {
+  HOME: "/",
+  FAVORITO: "/favorito",
+  BUSQUEDA: "/busqueda",
+  CATEGORIA: "/categoria/[id]",
+  //DETALLE: "/detalle/[id]",
+  DETALLE: "/categoria/detalle/[id]",
+  CAMERA: "/camera",
+  //DETALLE: "/categoria/[id]/detalle/[id]",
+  //CATEGORIA: "/categoria/[nombre]",
+} as const;
+
+export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
+
+
+============================================================
+ARCHIVO: src/services/categorias.ts
+============================================================
+
+export async function getCategoriesV3(query: string = ""): Promise<string[]> {
+    // El dominio world.openfoodfacts.org es el estándar
+    const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+    //const BASE_URL = "https://world.openfoodfacts.org/api";
+    const baseUrl = `${BASE_URL}/v2/taxonomy_suggestions`;
+
+    // Parámetros obligatorios en v3:
+    // tagtype: qué tipo de datos queremos (categories)
+    // lc: código de idioma (es para español)
+    // string: el término de búsqueda
+    const params = new URLSearchParams({
+        tagtype: "categories",
+        lc: "es",
+        string: query,
+        limit: "20",
+    });
+    // tagtype=categories&lc=es&string={query}&limit=20
+    const response = await fetch(`${baseUrl}?${params.toString()}`, {
+        headers: {
+        "User-Agent": "UNTDF TNT 2026", // OFF
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error(`Error HTTP: ${response.status}`);
+    }
+      const data = await response.json();
+     return data.suggestions as string[];
+}
+
+
+============================================================
+ARCHIVO: src/services/productos.service.ts
+============================================================
+
+// export async function searchProducts(): Promise<ProductSearchResponse> {
+//   //const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+//   const BASE_URL = "https://world.openfoodfacts.org/api";
+//   const url = `${BASE_URL}/v2/search`;
+//   const params = new URLSearchParams({
+//     brands_tags: "ferrero",
+//     //categories_tags: categorias,
+//   });
+
+//   const response = await fetch(`${url}?${params.toString()}`, {
+//     headers: { "User-Agent": "UNTDF TNT 2026" },
+//   });
+
+//   if (!response.ok) {
+//     throw new Error(`Error HTTP: ${response.status}`);
+//   }
+
+//   const data = await response.json();
+
+//   return data as ProductSearchResponse;
+// }
+
+// Funcion que busca productos por categoria. Ej: "en:beverages"
+export async function searchProducts(
+  categorias: string,
+): Promise<ProductSearchResponse> {
+  const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+  //const BASE_URL = "https://world.openfoodfacts.org/api";
+  const url = `${BASE_URL}/v2/search`;
+  const params = new URLSearchParams({
+    //brands_tags: "ferrero",
+    categories_tags: categorias,
+    page_size: "10",
+    page: "1",
+  });
+
+  const response = await fetch(`${url}?${params.toString()}`, {
+    headers: { "User-Agent": "UNTDF TNT 2026" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error HTTP: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data as ProductSearchResponse;
+}
+
+// ===================================================
+// TYPES
+// ===================================================
+
+export interface ProductSearchResponse {
+  count: number;
+  page: number;
+  page_count: number;
+  page_size: number;
+  products: Product[];
+  skip: number;
+}
+
+
+
+
+/////////////////////////////////////////////////////////////
+
+export interface ProductDetailResponse {
+  code: string;
+  product: Product;
+  status: number;
+  status_verbose: string;
+}
+
+// Funcion que obtiene los detalles de un producto por su ID
+export async function getProduct(id: string): Promise<Product> {
+  const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+  
+//  getParams: Este parámetro le dice a Open Food Facts:
+// "No me envíes el producto completo."
+// Solo envíame:
+// * nombre abreviado
+// * ecoscore
+// * id
+// * imagen
+// * ingredientes
+// * nutriscore
+// * nutriments
+// Eso hace que la respuesta sea muchísimo más liviana.
+  const getParams =
+    "?fields=abbreviated_product_name,product_name,product_name_es,brands,ecoscore_grade,id,image_url,ingredients_text,nutriscore_grade,nutriscore_score,nutriments";
+
+  const url = `${BASE_URL}/v2/product/${encodeURIComponent(id)}${getParams}`;
+
+  const response = await fetch(url, {
+    headers: { "User-Agent": "UNTDF TNT 2026" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error HTTP: ${response.status}`);
+  }
+
+  const data = (await response.json()) as ProductDetailResponse;
+
+  if (data.status !== 1) {
+    throw new Error("Producto no encontrado");
+  }
+
+  return data.product;
+}
+
+
+
+
+export interface Product {
+  _id: string;
+  _keywords: string[];
+  abbreviated_product_name_fr?: string;
+  abbreviated_product_name_fr_imported?: string;
+  added_countries_tags: any[];
+  additives_n: number;
+  additives_original_tags: string[];
+  additives_tags: string[];
+  allergens: string;
+  allergens_from_ingredients: string;
+  allergens_from_user: string;
+  allergens_hierarchy: string[];
+  allergens_imported?: string;
+  allergens_lc?: AllergensLc;
+  allergens_tags: string[];
+  amino_acids_prev_tags?: any[];
+  amino_acids_tags: any[];
+  brands: string;
+  brands_imported?: string;
+  brands_old?: string;
+  brands_tags: string[];
+  carbon_footprint_from_known_ingredients_debug?: string;
+  carbon_footprint_percent_of_known_ingredients?: number;
+  categories: string;
+  categories_hierarchy: string[];
+  categories_imported?: string;
+  categories_lc: AllergensLc;
+  categories_old: string;
+  categories_properties: CategoriesProperties;
+  categories_properties_tags: string[];
+  categories_tags: string[];
+  category_properties?: CategoryProperties;
+  checkers_tags: string[];
+  ciqual_food_name_tags?: string[];
+  cities_tags?: any[];
+  code: string;
+  codes_tags: string[];
+  compared_to_category: string;
+  complete: number;
+  completeness: number;
+  conservation_conditions_fr?: string;
+  conservation_conditions_fr_imported?: string;
+  correctors_tags: string[];
+  countries: string;
+  countries_beforescanbot?: string;
+  countries_hierarchy: string[];
+  countries_imported?: string;
+  countries_lc: AllergensLc;
+  countries_tags: string[];
+  created_t: number;
+  creator: string;
+  customer_service_fr?: string;
+  customer_service_fr_imported?: string;
+  data_quality_bugs_tags: any[];
+  data_quality_completeness_tags: string[];
+  data_quality_dimensions: DataQualityDimensions;
+  data_quality_errors_tags: any[];
+  data_quality_info_tags: string[];
+  data_quality_tags: string[];
+  data_quality_warnings_tags: string[];
+  data_sources: string;
+  data_sources_imported?: string;
+  data_sources_tags: string[];
+  debug_param_sorted_langs?: string[];
+  ecoscore_data: EcoscoreData;
+  ecoscore_grade: EcoscoreGrade;
+  ecoscore_score: number;
+  ecoscore_tags: EcoscoreGrade[];
+  editors?: string[];
+  editors_tags: string[];
+  emb_codes?: string;
+  emb_codes_20141016?: string;
+  emb_codes_orig?: string;
+  emb_codes_tags?: string[];
+  entry_dates_tags: string[];
+  expiration_date?: string;
+  food_groups: string;
+  food_groups_tags: string[];
+  "fruits-vegetables-nuts_100g_estimate"?: number;
+  generic_name?: string;
+  generic_name_en?: string;
+  generic_name_fr?: string;
+  generic_name_fr_imported?: string;
+  generic_name_it?: string;
+  id: string;
+  image_front_small_url: string;
+  image_front_thumb_url: string;
+  image_front_url: string;
+  image_small_url: string;
+  image_thumb_url: string;
+  image_url: string;
+  images: Images;
+  informers_tags: string[];
+  ingredients: ProductIngredient[];
+  ingredients_analysis: { [key: string]: string[] };
+  ingredients_analysis_tags: string[];
+  ingredients_debug?: Array<null | string>;
+  ingredients_from_or_that_may_be_from_palm_oil_n?: number;
+  ingredients_from_palm_oil_n?: number;
+  ingredients_from_palm_oil_tags: string[];
+  ingredients_hierarchy: string[];
+  ingredients_ids_debug?: string[];
+  ingredients_lc: AllergensLc;
+  ingredients_n: number;
+  ingredients_n_tags: string[];
+  ingredients_non_nutritive_sweeteners_n: number;
+  ingredients_original_tags: string[];
+  ingredients_percent_analysis: number;
+  ingredients_sweeteners_n: number;
+  ingredients_tags: string[];
+  ingredients_text: string;
+  ingredients_text_debug?: string;
+  ingredients_text_en?: string;
+  ingredients_text_fr: string;
+  ingredients_text_fr_imported?: string;
+  ingredients_text_fr_ocr_1550242757?: string;
+  ingredients_text_fr_ocr_1550242757_result?: string;
+  ingredients_text_fr_ocr_1563617348?: string;
+  ingredients_text_fr_ocr_1563617348_result?: string;
+  ingredients_text_it?: string;
+  ingredients_text_with_allergens: string;
+  ingredients_text_with_allergens_en?: string;
+  ingredients_text_with_allergens_fr: string;
+  ingredients_text_with_allergens_it?: string;
+  ingredients_that_may_be_from_palm_oil_n?: number;
+  ingredients_that_may_be_from_palm_oil_tags: any[];
+  ingredients_with_specified_percent_n: number;
+  ingredients_with_specified_percent_sum: number;
+  ingredients_with_unspecified_percent_n: number;
+  ingredients_with_unspecified_percent_sum: number;
+  ingredients_without_ciqual_codes: string[];
+  ingredients_without_ciqual_codes_n: number;
+  ingredients_without_ecobalyse_ids: string[];
+  ingredients_without_ecobalyse_ids_n: number;
+  interface_version_created: string;
+  interface_version_modified: string;
+  known_ingredients_n: number;
+  labels: string;
+  labels_hierarchy: string[];
+  labels_imported?: string;
+  labels_lc: AllergensLc;
+  labels_old: string;
+  labels_tags: string[];
+  lang: AllergensLc;
+  lang_imported?: AllergensLc;
+  languages: { [key: string]: number };
+  languages_codes: LanguagesCodes;
+  languages_hierarchy: string[];
+  languages_tags: string[];
+  last_edit_dates_tags: string[];
+  last_editor: string;
+  last_image_dates_tags: string[];
+  last_image_t: number;
+  last_modified_by: string;
+  last_modified_t: number;
+  last_updated_t: number;
+  lc: AllergensLc;
+  lc_imported?: AllergensLc;
+  link?: string;
+  main_countries_tags: any[];
+  manufacturing_places?: string;
+  manufacturing_places_tags?: string[];
+  max_imgid: number | string;
+  minerals_prev_tags?: any[];
+  minerals_tags: string[];
+  misc_tags: string[];
+  nova_group?: number;
+  nova_group_debug: NovaGroupDebug;
+  nova_groups?: string;
+  nova_groups_markers?: { [key: string]: Array<string[]> };
+  nova_groups_tags: NovaGroupsTag[];
+  nucleotides_prev_tags?: any[];
+  nucleotides_tags: any[];
+  nutrient_levels: NutrientLevels;
+  nutrient_levels_tags: string[];
+  nutriments: Nutriments;
+  nutriments_estimated?: { [key: string]: number };
+  nutriscore: { [key: string]: Nutriscore };
+  nutriscore_2021_tags: EcoscoreGrade[];
+  nutriscore_2023_tags: EcoscoreGrade[];
+  nutriscore_data: NutriscoreData;
+  nutriscore_grade: EcoscoreGrade;
+  nutriscore_grade_producer?: EcoscoreGrade;
+  nutriscore_grade_producer_imported?: EcoscoreGrade;
+  nutriscore_score: number;
+  nutriscore_score_opposite: number;
+  nutriscore_tags: EcoscoreGrade[];
+  nutriscore_version: string;
+  nutrition_data: Checked;
+  nutrition_data_per: NutritionDataP;
+  nutrition_data_per_imported?: NutritionDataP;
+  nutrition_data_prepared_per: NutritionDataP;
+  nutrition_data_prepared_per_imported?: NutritionDataP;
+  nutrition_grade_fr: EcoscoreGrade;
+  nutrition_grades: EcoscoreGrade;
+  nutrition_grades_tags: EcoscoreGrade[];
+  nutrition_score_beverage: number;
+  nutrition_score_debug: string;
+  nutrition_score_warning_fruits_vegetables_legumes_estimate_from_ingredients: number;
+  nutrition_score_warning_fruits_vegetables_legumes_estimate_from_ingredients_value: number;
+  nutrition_score_warning_fruits_vegetables_nuts_estimate_from_ingredients?: number;
+  nutrition_score_warning_fruits_vegetables_nuts_estimate_from_ingredients_value?: number;
+  obsolete?: string;
+  obsolete_imported?: string;
+  obsolete_since_date?: string;
+  origin?: string;
+  origin_en?: string;
+  origin_fr?: string;
+  origin_it?: string;
+  origins: string;
+  origins_hierarchy: string[];
+  origins_lc: AllergensLc;
+  origins_old?: OriginsOld;
+  origins_tags: string[];
+  other_nutritional_substances_prev_tags?: any[];
+  other_nutritional_substances_tags: any[];
+  owner?: Owner;
+  owner_fields?: { [key: string]: number };
+  owner_imported?: Owner;
+  owners_tags?: Owner;
+  packaging?: string;
+  packaging_hierarchy?: string[];
+  packaging_lc?: PackagingLc;
+  packaging_materials_tags: string[];
+  packaging_old?: string;
+  packaging_old_before_taxonomization?: string;
+  packaging_recycling_tags: PackagingRecyclingTag[];
+  packaging_shapes_tags: string[];
+  packaging_tags?: string[];
+  packaging_text?: string;
+  packaging_text_en?: string;
+  packaging_text_fr?: string;
+  packaging_text_it?: string;
+  packagings: PackagingElement[];
+  packagings_complete: number;
+  packagings_materials: PackagingsMaterials;
+  packagings_materials_main?: string;
+  packagings_n?: number;
+  photographers_tags: string[];
+  pnns_groups_1: string;
+  pnns_groups_1_tags: Status[];
+  pnns_groups_2: string;
+  pnns_groups_2_tags: string[];
+  popularity_key: number;
+  popularity_tags: string[];
+  product_name: string;
+  product_name_en?: string;
+  product_name_fr: string;
+  product_name_fr_imported?: string;
+  product_name_it?: string;
+  product_quantity: number;
+  product_quantity_unit: QuantityUnit;
+  product_type: ProductType;
+  purchase_places?: string;
+  purchase_places_tags?: string[];
+  quantity: string;
+  quantity_imported?: string;
+  removed_countries_tags: any[];
+  rev: number;
+  scans_n: number;
+  schema_version: number;
+  selected_images: SelectedImages;
+  serving_quantity?: number;
+  serving_quantity_unit?: QuantityUnit;
+  serving_size?: string;
+  serving_size_imported?: string;
+  sortkey?: number;
+  sources?: Source[];
+  sources_fields?: SourcesFields;
+  states: string;
+  states_hierarchy: string[];
+  states_tags: string[];
+  stores?: string;
+  stores_tags?: string[];
+  teams: string;
+  teams_tags: string[];
+  traces: string;
+  traces_from_ingredients: string;
+  traces_from_user: string;
+  traces_hierarchy: string[];
+  traces_imported?: string;
+  traces_lc: AllergensLc;
+  traces_tags: string[];
+  unique_scans_n: number;
+  unknown_ingredients_n: number;
+  unknown_nutrients_tags: any[];
+  update_key: UpdateKey;
+  url: string;
+  vitamins_prev_tags?: any[];
+  vitamins_tags: string[];
+  weighers_tags: string[];
+  weighters_tags?: string[];
+  completed_t?: number;
+  generic_name_nl?: string;
+  ingredients_text_nl?: string;
+  ingredients_text_with_allergens_nl?: string;
+  origin_nl?: string;
+  packaging_text_nl?: string;
+  product_name_nl?: string;
+  abbreviated_product_name?: string;
+  conservation_conditions?: string;
+  customer_service?: string;
+  environment_impact_level?: string;
+  environment_impact_level_tags?: any[];
+  generic_name_es?: string;
+  grades?: Grades;
+  ingredients_text_es?: string;
+  ingredients_text_with_allergens_es?: string;
+  origin_es?: string;
+  packaging_imported?: string;
+  packaging_text_es?: string;
+  producer_version_id?: string;
+  producer_version_id_imported?: string;
+  product?: Grades;
+  product_name_es?: string;
+  scores?: Grades;
+  checked?: Checked;
+  debug_tags?: string[];
+  last_check_dates_tags?: string[];
+  last_checked_t?: number;
+  last_checker?: string;
+  specific_ingredients?: SpecificIngredient[];
+  forest_footprint_data?: ForestFootprintData;
+  ingredients_text_ar?: string;
+  ingredients_text_ar_ocr_1732556310?: string;
+  ingredients_text_ar_ocr_1732556310_result?: string;
+  ingredients_text_with_allergens_ar?: string;
+  nova_group_error?: string;
+  nutrition_score_warning_no_fiber?: number;
+  taxonomies_enhancer_tags?: string[];
+  generic_name_vi?: string;
+  ingredients_text_vi?: string;
+  nutrition_score_warning_nutriments_estimated?: number;
+  packaging_text_vi?: string;
+  product_name_vi?: string;
+  checkers?: any[];
+  correctors?: string[];
+  informers?: string[];
+  photographers?: string[];
+  generic_name_ar?: string;
+  origin_ar?: string;
+  packaging_text_ar?: string;
+  product_name_ar?: string;
+  generic_name_ro?: string;
+  ingredients_text_debug_tags?: any[];
+  ingredients_text_ro?: string;
+  ingredients_text_with_allergens_ro?: string;
+  origin_ro?: string;
+  packaging_text_ro?: string;
+  product_name_ro?: string;
+  abbreviated_product_name_imported?: string;
+  generic_name_zh?: string;
+  ingredients_text_fr_ocr_1541863453?: string;
+  ingredients_text_fr_ocr_1541863453_result?: string;
+  ingredients_text_nl_ocr_1579630333?: string;
+  ingredients_text_nl_ocr_1579630333_result?: string;
+  ingredients_text_with_allergens_zh?: string;
+  ingredients_text_zh?: string;
+  manufacturing_places_imported?: string;
+  no_nutrition_data_imported?: string;
+  origin_fr_imported?: string;
+  origin_zh?: string;
+  packaging_text_fr_imported?: string;
+  packaging_text_zh?: string;
+  preparation?: string;
+  preparation_fr?: string;
+  preparation_fr_imported?: string;
+  product_name_zh?: string;
+  product_name_debug_tags?: any[];
+}
+
+export enum AllergensLc {
+  Ar = "ar",
+  En = "en",
+  Fr = "fr",
+}
+
+export interface CategoriesProperties {
+  "agribalyse_food_code:en"?: string;
+  "ciqual_food_code:en"?: string;
+  "agribalyse_proxy_food_code:en"?: string;
+}
+
+export interface CategoryProperties {
+  "ciqual_food_name:en"?: string;
+  "ciqual_food_name:fr"?: string;
+}
+
+export enum Checked {
+  On = "on",
+}
+
+export interface DataQualityDimensions {
+  accuracy: Accuracy;
+  completeness: Completeness;
+}
+
+export interface Accuracy {
+  overall: string;
+}
+
+export interface Completeness {
+  general_information: string;
+  ingredients: string;
+  nutrition: string;
+  overall: string;
+  packaging: string;
+}
+
+export interface EcoscoreData {
+  adjustments: Adjustments;
+  agribalyse: Agribalyse;
+  grade: EcoscoreGrade;
+  grades: { [key: string]: EcoscoreGrade };
+  missing?: Missing;
+  missing_data_warning?: number;
+  previous_data: PreviousData;
+  score: number;
+  scores: { [key: string]: number };
+  status: Status;
+  missing_key_data?: number;
+}
+
+export interface Adjustments {
+  origins_of_ingredients: OriginsOfIngredients;
+  packaging: AdjustmentsPackaging;
+  production_system: ProductionSystem;
+  threatened_species: ThreatenedSpecies;
+}
+
+export interface OriginsOfIngredients {
+  aggregated_origins: AggregatedOrigin[];
+  epi_score: number;
+  epi_value: number;
+  origins_from_categories: OriginsFromCategory[];
+  origins_from_origins_field: string[];
+  transportation_score: number;
+  transportation_scores: { [key: string]: number };
+  transportation_value: number;
+  transportation_values: { [key: string]: number };
+  value: number;
+  values: { [key: string]: number };
+  warning?: string;
+}
+
+export interface AggregatedOrigin {
+  epi_score: number;
+  origin: string;
+  percent: number;
+  transportation_score: number;
+}
+
+export enum OriginsFromCategory {
+  EnUnknown = "en:unknown",
+}
+
+export interface AdjustmentsPackaging {
+  non_recyclable_and_non_biodegradable_materials?: number;
+  packagings?: PackagingElement[];
+  score?: number;
+  value: number;
+  warning?: string;
+}
+
+export interface PackagingElement {
+  environmental_score_material_score?: number;
+  environmental_score_shape_ratio?: number;
+  material?: string;
+  non_recyclable_and_non_biodegradable?: FromPalmOil;
+  number_of_units?: number | string;
+  quantity_per_unit?: string;
+  quantity_per_unit_unit?: Unit;
+  quantity_per_unit_value?: number;
+  recycling?: PackagingRecyclingTag;
+  shape: string;
+  weight_measured?: number;
+  food_contact?: number;
+}
+
+export enum FromPalmOil {
+  Maybe = "maybe",
+  No = "no",
+  Yes = "yes",
+}
+
+export enum Unit {
+  Empty = "%",
+  G = "g",
+  KJ = "kJ",
+  Number = "number",
+}
+
+export enum PackagingRecyclingTag {
+  EnDiscard = "en:discard",
+  EnRecycle = "en:recycle",
+  EnRecycleInGlassBin = "en:recycle-in-glass-bin",
+  EnRecycleInSortingBin = "en:recycle-in-sorting-bin",
+}
+
+export interface ProductionSystem {
+  labels: Label[];
+  value: number;
+  warning?: string;
+}
+
+export enum Label {
+  EnEuOrganic = "en:eu-organic",
+  EnRainforestAlliance = "en:rainforest-alliance",
+  FrAbAgricultureBiologique = "fr:ab-agriculture-biologique",
+}
+
+export interface ThreatenedSpecies {
+  ingredient?: string;
+  value?: number;
+}
+
+export interface Agribalyse {
+  agribalyse_food_code?: string;
+  co2_agriculture: number;
+  co2_consumption: number;
+  co2_distribution: number;
+  co2_packaging: number;
+  co2_processing: number;
+  co2_total: number;
+  co2_transportation: number;
+  code: string;
+  dqr: string;
+  ef_agriculture: number;
+  ef_consumption: number;
+  ef_distribution: number;
+  ef_packaging: number;
+  ef_processing: number;
+  ef_total: number;
+  ef_transportation: number;
+  is_beverage: number;
+  name_en: string;
+  name_fr: string;
+  score: number;
+  version: Version;
+  agribalyse_proxy_food_code?: string;
+}
+
+export enum Version {
+  The311 = "3.1.1",
+  The32 = "3.2",
+}
+
+export enum EcoscoreGrade {
+  A = "a",
+  APlus = "a-plus",
+  B = "b",
+  C = "c",
+  D = "d",
+  E = "e",
+}
+
+export interface Missing {
+  packagings?: number;
+  origins?: number;
+  labels?: number;
+}
+
+export interface PreviousData {
+  agribalyse: Agribalyse;
+  grade: EcoscoreGrade;
+  score: number;
+}
+
+export enum Status {
+  Beverages = "beverages",
+  CerealsAndPotatoes = "cereals-and-potatoes",
+  FatAndSauces = "fat-and-sauces",
+  Known = "known",
+  MilkAndDairyProducts = "milk-and-dairy-products",
+  SugarySnacks = "sugary-snacks",
+}
+
+export interface ForestFootprintData {
+  footprint_per_kg: number;
+  grade: EcoscoreGrade;
+  ingredients: ForestFootprintDataIngredient[];
+}
+
+export interface ForestFootprintDataIngredient {
+  conditions_tags: Array<string[]>;
+  footprint_per_kg: number;
+  matching_tag_id: string;
+  percent: number;
+  percent_estimate: number;
+  processing_factor: number;
+  tag_id: string;
+  tag_type: string;
+  type: Type;
+}
+
+export interface Type {
+  deforestation_risk: number;
+  name: string;
+  soy_feed_factor: number;
+  soy_yield: number;
+}
+
+export interface Grades {}
+
+export interface Images {
+  "1": The1;
+  "2": The1;
+  "3": The1;
+  "4": The1;
+  "5": The1;
+  "6"?: The1;
+  "7": The1;
+  "8"?: The1;
+  "9": The1;
+  "10"?: The1;
+  "11"?: The1;
+  "12"?: The1;
+  "13"?: The1;
+  "14"?: The1;
+  "15"?: The1;
+  "16"?: The1;
+  "17"?: The1;
+  "18"?: The1;
+  "19"?: The1;
+  "20"?: The1;
+  "21"?: The1;
+  "26"?: The1;
+  "27"?: The1;
+  "28"?: The1;
+  "29"?: The1;
+  "30"?: The1;
+  "32"?: The1;
+  "33"?: The1;
+  "34"?: The1;
+  "35"?: The1;
+  "36"?: The1;
+  "37"?: The1;
+  "38"?: The1;
+  "39"?: The1;
+  "40"?: The1;
+  "41"?: The1;
+  "42"?: The1;
+  "43"?: The1;
+  "44"?: The1;
+  "45"?: The1;
+  "46"?: The1;
+  "47"?: The1;
+  "48"?: The1;
+  "49"?: The1;
+  "50"?: The1;
+  "51"?: The1;
+  "52"?: The101;
+  "53"?: The101;
+  "54"?: The1;
+  "61"?: The101;
+  "62"?: The1;
+  "63"?: The1;
+  "64"?: The1;
+  "65"?: The1;
+  "66"?: The1;
+  "67"?: The1;
+  "68"?: The1;
+  "69"?: The1;
+  "70"?: The101;
+  "71"?: The101;
+  "72"?: The101;
+  "73"?: The101;
+  "74"?: The1;
+  "75"?: The101;
+  "76"?: The101;
+  "77"?: The101;
+  front_en?: FrontEn;
+  front_fr: FrontEn;
+  ingredients_en?: IngredientsEn;
+  ingredients_fr: FrontEn;
+  other_fr?: IngredientsEn;
+  packaging_fr?: FrontEn;
+  "22"?: The1;
+  "23"?: The1;
+  "24"?: The1;
+  "25"?: The1;
+  "31"?: The1;
+  nutrition_fr?: FrontEn;
+  "55"?: The1;
+  "56"?: The1;
+  "57"?: The1;
+  "58"?: The1;
+  "59"?: The1;
+  "60"?: The1;
+  "78"?: The101;
+  "79"?: The101;
+  "80"?: The101;
+  "81"?: The101;
+  "82"?: The101;
+  "83"?: The1;
+  "84"?: The1;
+  "85"?: The1;
+  "86"?: The1;
+  "87"?: The101;
+  "88"?: The1;
+  "89"?: The1;
+  "90"?: The101;
+  "91"?: The101;
+  "92"?: The101;
+  "93"?: The1;
+  "94"?: The1;
+  "95"?: The101;
+  "96"?: The1;
+  "97"?: The1;
+  "98"?: The1;
+  "99"?: The1;
+  "100"?: The1;
+  "101"?: The101;
+  "102"?: The101;
+  "103"?: The101;
+  "104"?: The101;
+  "105"?: The101;
+  "106"?: The101;
+  front_es?: FrontAr;
+  nutrition_en?: IngredientsEn;
+  packaging_en?: FrontAr;
+  front_ar?: FrontAr;
+  nutrition_ar?: FrontAr;
+  other_ar?: FrontAr;
+  "107"?: The101;
+  "108"?: The101;
+  "109"?: The101;
+  "110"?: The101;
+  "111"?: The101;
+  "112"?: The101;
+  ingredients_ar?: FrontAr;
+  front_nl?: FrontAr;
+  front_zh?: FrontAr;
+  ingredients_nl?: IngredientsEn;
+  ingredients_zh?: FrontAr;
+}
+
+export interface The1 {
+  sizes: Sizes;
+  uploaded_t: number | string;
+  uploader: string;
+}
+
+export interface Sizes {
+  "100": The100;
+  "400": The100;
+  full: The100;
+  "200"?: The100;
+}
+
+export interface The100 {
+  h: number;
+  w: number;
+}
+
+export interface The101 {
+  sizes: Sizes;
+  uploaded_t: number;
+  uploader: string;
+}
+
+export interface FrontAr {
+  imgid: string;
+  rev: string;
+  sizes: Sizes;
+}
+
+export interface FrontEn {
+  imgid: number | string;
+  rev: number | string;
+  sizes: Sizes;
+  coordinates_image_size?: string;
+  x1?: number;
+  x2?: number;
+  y1?: number;
+  y2?: number;
+  angle?: number;
+}
+
+export interface IngredientsEn {
+  angle?: number;
+  imgid: string;
+  rev: string;
+  sizes: Sizes;
+  coordinates_image_size?: string;
+  x1?: number;
+  x2?: number;
+  y1?: number;
+  y2?: number;
+}
+
+export interface ProductIngredient {
+  ciqual_proxy_food_code?: string;
+  ecobalyse_code?: string;
+  id: string;
+  is_in_taxonomy: number;
+  percent?: number;
+  percent_estimate: number;
+  percent_max?: number;
+  percent_min?: number;
+  text: string;
+  vegan?: FromPalmOil;
+  vegetarian?: FromPalmOil;
+  ciqual_food_code?: string;
+  from_palm_oil?: FromPalmOil;
+  labels?: Labels;
+  ingredients?: PurpleIngredient[];
+  origins?: string;
+  processing?: string;
+  quantity?: string;
+  quantity_g?: number;
+}
+
+export interface PurpleIngredient {
+  ciqual_food_code?: string;
+  id: string;
+  is_in_taxonomy: number;
+  labels?: Labels;
+  percent_estimate: number;
+  percent_max?: number;
+  percent_min?: number;
+  text: string;
+  vegan?: FromPalmOil;
+  vegetarian?: FromPalmOil;
+  ciqual_proxy_food_code?: string;
+  ecobalyse_code?: string;
+  ingredients?: FluffyIngredient[];
+  from_palm_oil?: FromPalmOil;
+  percent?: number;
+  origins?: string;
+}
+
+export interface FluffyIngredient {
+  id: string;
+  is_in_taxonomy: number;
+  percent_estimate: number;
+  percent_max: number;
+  percent_min: number;
+  text: string;
+}
+
+export enum Labels {
+  EnFairTradeEnOrganic = "en:fair-trade, en:organic",
+  EnOrganic = "en:organic",
+}
+
+export interface LanguagesCodes {
+  en?: number;
+  fr: number;
+  it?: number;
+  nl?: number;
+  es?: number;
+  ar?: number;
+  ro?: number;
+  zh?: number;
+}
+
+export enum NovaGroupDebug {
+  Empty = "",
+  NoNovaGroupIfTooManyIngredientsAreUnknown13OutOf13 = "no nova group if too many ingredients are unknown: 13 out of 13",
+}
+
+export enum NovaGroupsTag {
+  En1UnprocessedOrMinimallyProcessedFoods = "en:1-unprocessed-or-minimally-processed-foods",
+  En3ProcessedFoods = "en:3-processed-foods",
+  En4UltraProcessedFoodAndDrinkProducts = "en:4-ultra-processed-food-and-drink-products",
+  Unknown = "unknown",
+}
+
+export interface NutrientLevels {
+  fat: Fat;
+  salt: Fat;
+  "saturated-fat": Fat;
+  sugars: Fat;
+}
+
+export enum Fat {
+  High = "high",
+  Low = "low",
+  Moderate = "moderate",
+}
+
+export interface Nutriments {
+  "added-sugars": number;
+  "added-sugars_100g": number;
+  "added-sugars_modifier"?: Modifier;
+  "added-sugars_serving"?: number;
+  "added-sugars_unit": Unit;
+  "added-sugars_value": number;
+  carbohydrates: number;
+  carbohydrates_100g: number;
+  carbohydrates_serving?: number;
+  carbohydrates_unit: Unit;
+  carbohydrates_value: number;
+  energy: number;
+  "energy-kcal": number;
+  "energy-kcal_100g": number;
+  "energy-kcal_serving"?: number;
+  "energy-kcal_unit": EnergyKcalUnit;
+  "energy-kcal_value": number;
+  "energy-kj": number;
+  "energy-kj_100g": number;
+  "energy-kj_serving"?: number;
+  "energy-kj_unit": Unit;
+  "energy-kj_value": number;
+  energy_100g: number;
+  energy_serving?: number;
+  energy_unit: Unit;
+  energy_value: number;
+  fat: number;
+  fat_100g: number;
+  fat_serving?: number;
+  fat_unit: Unit;
+  fat_value: number;
+  fiber?: number;
+  fiber_100g?: number;
+  fiber_serving?: number;
+  fiber_unit?: Unit;
+  fiber_value?: number;
+  "fruits-vegetables-legumes-estimate-from-ingredients_100g": number;
+  "fruits-vegetables-nuts-estimate-from-ingredients_100g"?: number;
+  "nova-group"?: number;
+  "nova-group_100g"?: number;
+  "nova-group_serving"?: number;
+  "nova-group_unit"?: string;
+  "nova-group_value"?: number;
+  proteins: number;
+  proteins_100g: number;
+  proteins_serving?: number;
+  proteins_unit: Unit;
+  proteins_value: number;
+  salt: number;
+  salt_100g: number;
+  salt_serving?: number;
+  salt_unit: Unit;
+  salt_value: number;
+  "saturated-fat": number;
+  "saturated-fat_100g": number;
+  "saturated-fat_serving"?: number;
+  "saturated-fat_unit": Unit;
+  "saturated-fat_value": number;
+  sodium: number;
+  sodium_100g: number;
+  sodium_serving?: number;
+  sodium_unit: Unit;
+  sodium_value: number;
+  sugars: number;
+  sugars_100g: number;
+  sugars_serving?: number;
+  sugars_unit: Unit;
+  sugars_value: number;
+  iron?: number;
+  iron_100g?: number;
+  iron_serving?: number;
+  iron_unit?: Unit;
+  iron_value?: number;
+  magnesium?: number;
+  magnesium_100g?: number;
+  magnesium_serving?: number;
+  magnesium_unit?: Unit;
+  magnesium_value?: number;
+  choline?: number;
+  choline_100g?: number;
+  choline_unit?: Unit;
+  choline_value?: number;
+  "energy-kj_modifier"?: Modifier;
+  energy_modifier?: Modifier;
+  starch?: number;
+  starch_100g?: number;
+  starch_unit?: Unit;
+  starch_value?: number;
+  caffeine?: number;
+  caffeine_100g?: number;
+  caffeine_serving?: number;
+  caffeine_unit?: Unit;
+  caffeine_value?: number;
+  calcium?: number;
+  calcium_100g?: number;
+  calcium_serving?: number;
+  calcium_unit?: Unit;
+  calcium_value?: number;
+  choline_serving?: number;
+  copper?: number;
+  copper_100g?: number;
+  copper_serving?: number;
+  copper_unit?: Unit;
+  copper_value?: number;
+  manganese?: number;
+  manganese_100g?: number;
+  manganese_serving?: number;
+  manganese_unit?: Unit;
+  manganese_value?: number;
+  phosphorus?: number;
+  phosphorus_100g?: number;
+  phosphorus_serving?: number;
+  phosphorus_unit?: Unit;
+  phosphorus_value?: number;
+  potassium?: number;
+  potassium_100g?: number;
+  potassium_serving?: number;
+  potassium_unit?: Unit;
+  potassium_value?: number;
+  selenium?: number;
+  selenium_100g?: number;
+  selenium_serving?: number;
+  selenium_unit?: Unit;
+  selenium_value?: number;
+  starch_serving?: number;
+  "vitamin-a"?: number;
+  "vitamin-a_100g"?: number;
+  "vitamin-a_serving"?: number;
+  "vitamin-a_unit"?: Unit;
+  "vitamin-a_value"?: number;
+  "vitamin-b1"?: number;
+  "vitamin-b12"?: number;
+  "vitamin-b12_100g"?: number;
+  "vitamin-b12_serving"?: number;
+  "vitamin-b12_unit"?: Unit;
+  "vitamin-b12_value"?: number;
+  "vitamin-b1_100g"?: number;
+  "vitamin-b1_serving"?: number;
+  "vitamin-b1_unit"?: Unit;
+  "vitamin-b1_value"?: number;
+  "vitamin-b2"?: number;
+  "vitamin-b2_100g"?: number;
+  "vitamin-b2_serving"?: number;
+  "vitamin-b2_unit"?: Unit;
+  "vitamin-b2_value"?: number;
+  "vitamin-b6"?: number;
+  "vitamin-b6_100g"?: number;
+  "vitamin-b6_serving"?: number;
+  "vitamin-b6_unit"?: Unit;
+  "vitamin-b6_value"?: number;
+  "vitamin-c"?: number;
+  "vitamin-c_100g"?: number;
+  "vitamin-c_serving"?: number;
+  "vitamin-c_unit"?: Unit;
+  "vitamin-c_value"?: number;
+  "vitamin-e"?: number;
+  "vitamin-e_100g"?: number;
+  "vitamin-e_serving"?: number;
+  "vitamin-e_unit"?: Unit;
+  "vitamin-e_value"?: number;
+  "vitamin-k"?: number;
+  "vitamin-k_100g"?: number;
+  "vitamin-k_serving"?: number;
+  "vitamin-k_unit"?: Unit;
+  "vitamin-k_value"?: number;
+  zinc?: number;
+  zinc_100g?: number;
+  zinc_serving?: number;
+  zinc_unit?: Unit;
+  zinc_value?: number;
+  sodium_modifier?: Modifier;
+  "alpha-linolenic-acid"?: number;
+  "alpha-linolenic-acid_100g"?: number;
+  "alpha-linolenic-acid_serving"?: number;
+  "alpha-linolenic-acid_unit"?: Unit;
+  "alpha-linolenic-acid_value"?: number;
+  "linoleic-acid"?: number;
+  "linoleic-acid_100g"?: number;
+  "linoleic-acid_serving"?: number;
+  "linoleic-acid_unit"?: Unit;
+  "linoleic-acid_value"?: number;
+  "monounsaturated-fat"?: number;
+  "monounsaturated-fat_100g"?: number;
+  "monounsaturated-fat_serving"?: number;
+  "monounsaturated-fat_unit"?: Unit;
+  "monounsaturated-fat_value"?: number;
+  "oleic-acid"?: number;
+  "oleic-acid_100g"?: number;
+  "oleic-acid_serving"?: number;
+  "oleic-acid_unit"?: Unit;
+  "oleic-acid_value"?: number;
+  "polyunsaturated-fat"?: number;
+  "polyunsaturated-fat_100g"?: number;
+  "polyunsaturated-fat_serving"?: number;
+  "polyunsaturated-fat_unit"?: Unit;
+  "polyunsaturated-fat_value"?: number;
+  "fruits-vegetables-nuts"?: number;
+  "fruits-vegetables-nuts_100g"?: number;
+  "fruits-vegetables-nuts_serving"?: number;
+  "fruits-vegetables-nuts_unit"?: Unit;
+  "fruits-vegetables-nuts_value"?: number;
+}
+
+export enum Modifier {
+  Empty = "~",
+}
+
+export enum EnergyKcalUnit {
+  Kcal = "kcal",
+}
+
+export interface Nutriscore {
+  category_available: number;
+  data: Data;
+  estimated: number;
+  grade: EcoscoreGrade;
+  nutrients_available: number;
+  nutriscore_applicable: number;
+  nutriscore_computed: number;
+  preparation: Preparation;
+  score: number;
+}
+
+export interface Data {
+  energy?: number;
+  energy_points?: number;
+  energy_value?: number;
+  fiber?: number;
+  fiber_points?: number;
+  fiber_value?: number;
+  fruits_vegetables_nuts_colza_walnut_olive_oils?: number;
+  fruits_vegetables_nuts_colza_walnut_olive_oils_points?: number;
+  fruits_vegetables_nuts_colza_walnut_olive_oils_value?: number;
+  is_beverage: number;
+  is_cheese: number;
+  is_fat?: number;
+  is_water: number;
+  negative_points: number;
+  positive_points: number;
+  proteins?: number;
+  proteins_points?: number;
+  proteins_value?: number;
+  saturated_fat?: number;
+  saturated_fat_points?: number;
+  saturated_fat_value?: number;
+  sodium?: number;
+  sodium_points?: number;
+  sodium_value?: number;
+  sugars?: number;
+  sugars_points?: number;
+  sugars_value?: number;
+  fat?: number;
+  saturated_fat_ratio?: number;
+  saturated_fat_ratio_points?: number;
+  saturated_fat_ratio_value?: number;
+  components?: Components;
+  count_proteins?: number;
+  count_proteins_reason?: CountProteinsReason;
+  is_fat_oil_nuts_seeds?: number;
+  is_red_meat_product?: number;
+  negative_points_max?: number;
+  positive_nutrients?: PositiveNutrient[];
+  positive_points_max?: number;
+  grade?: EcoscoreGrade;
+  score?: number;
+}
+
+export interface Components {
+  negative: Tive[];
+  positive: Tive[];
+}
+
+export interface Tive {
+  id: PositiveNutrient;
+  points: number;
+  points_max: number;
+  unit: Unit;
+  value: number | null;
+}
+
+export enum PositiveNutrient {
+  Energy = "energy",
+  EnergyFromSaturatedFat = "energy_from_saturated_fat",
+  Fiber = "fiber",
+  FruitsVegetablesLegumes = "fruits_vegetables_legumes",
+  NonNutritiveSweeteners = "non_nutritive_sweeteners",
+  Proteins = "proteins",
+  Salt = "salt",
+  SaturatedFat = "saturated_fat",
+  SaturatedFatRatio = "saturated_fat_ratio",
+  Sugars = "sugars",
+}
+
+export enum CountProteinsReason {
+  Beverage = "beverage",
+  NegativePointsGreaterThanOrEqualTo11 = "negative_points_greater_than_or_equal_to_11",
+  NegativePointsGreaterThanOrEqualTo7 = "negative_points_greater_than_or_equal_to_7",
+  NegativePointsLessThan11 = "negative_points_less_than_11",
+  NegativePointsLessThan7 = "negative_points_less_than_7",
+}
+
+export enum Preparation {
+  AsSold = "as_sold",
+}
+
+export interface NutriscoreData {
+  components: Components;
+  count_proteins: number;
+  count_proteins_reason: CountProteinsReason;
+  is_beverage: number;
+  is_cheese: number;
+  is_fat_oil_nuts_seeds: number;
+  is_red_meat_product: number;
+  is_water: number;
+  negative_points: number;
+  negative_points_max: number;
+  positive_nutrients: PositiveNutrient[];
+  positive_points: number;
+  positive_points_max: number;
+  grade?: EcoscoreGrade;
+  score?: number;
+}
+
+export enum NutritionDataP {
+  The100G = "100g",
+  The100Ml = "100ml",
+}
+
+export enum OriginsOld {
+  Biologique = "biologique",
+  ChineÉquateur = "Chine,Équateur",
+  Empty = "",
+  UnionEuropéenne = "Union Européenne",
+}
+
+export enum Owner {
+  OpenfoodCh = "openfood-ch",
+  OrgEthiquable = "org-ethiquable",
+  OrgLaBoulangere = "org-la-boulangere",
+  OrgLaBoulangereCo = "org-la-boulangere-co",
+  OrgLeaNature = "org-lea-nature",
+  OrgNestleFrance = "org-nestle-france",
+}
+
+export enum PackagingLc {
+  En = "en",
+  Es = "es",
+  Fr = "fr",
+  Pt = "pt",
+}
+
+export interface PackagingsMaterials {
+  all?: All;
+  "en:plastic"?: All;
+  "en:unknown"?: Grades;
+  "en:paper-or-cardboard"?: Grades;
+  "en:glass"?: Grades;
+  "en:metal"?: All;
+}
+
+export interface All {
+  weight?: number;
+  weight_100g?: number;
+  weight_percent?: number;
+}
+
+export enum QuantityUnit {
+  G = "g",
+  Ml = "ml",
+}
+
+export enum ProductType {
+  Food = "food",
+}
+
+export interface SelectedImages {
+  front: Front;
+}
+
+export interface Front {
+  display: Display;
+  small: Display;
+  thumb: Display;
+}
+
+export interface Display {
+  en?: string;
+  fr: string;
+  es?: string;
+  ar?: string;
+  nl?: string;
+  zh?: string;
+}
+
+export interface Source {
+  fields: string[];
+  id: Owner;
+  images: any[];
+  import_t: number;
+  manufacturer: number | string;
+  name: Name;
+  url: null | string;
+  source_licence?: string;
+  source_licence_url?: string;
+}
+
+export enum Name {
+  Ethiquable = "ethiquable",
+  FoodRepo = "FoodRepo",
+  LaBoulangere = "la-boulangere",
+  LaBoulangereCo = "la-boulangere-co",
+  LeaNature = "lea-nature",
+  NestleFrance = "nestle-france",
+}
+
+export interface SourcesFields {
+  "org-gs1": OrgGs1;
+}
+
+export interface OrgGs1 {
+  gln: string;
+  gpcCategoryCode: string;
+  gpcCategoryName: string;
+  isAllergenRelevantDataProvided: string;
+  lastChangeDateTime: Date;
+  partyName: string;
+  productionVariantDescription: string;
+  publicationDateTime: Date;
+}
+
+export interface SpecificIngredient {
+  id: string;
+  ingredient: string;
+  label: string;
+  origins: string;
+}
+
+export enum UpdateKey {
+  Brands = "brands",
+  NewNutrition = "new-nutrition",
+}
+
+
+============================================================
+ARCHIVO: src/transformers/category-transformer.ts
+============================================================
+
+export interface CleanCategory {
+  id: string;
+  name: string;
+}
+
+export const transformTaxonomyCategories = (data: any): CleanCategory[] => {
+  if (!data || typeof data !== "object") return [];
+
+  return Object.entries(data).map(([key, value]: [string, any]) => {
+    // Prioriza el nombre traducido al español, de lo contrario inglés o el ID limpio
+    const name = value.name?.es || value.name?.en || key.split(":").pop() || key;
+    return {
+      id: key,
+      name: name,
+    };
+  });
+};
+
+
+============================================================
+ARCHIVO: src/transformers/search-products.transformer.ts
+============================================================
+
+import { ProductSearchResponse } from "@/services/productos.service";
+
+export function transformSearchProductsResponse(
+  response: ProductSearchResponse,
+): MyProductSearchResponse {
+  let myResponse: MyProductSearchResponse = {
+    count: response.count,
+    page: response.page,
+    page_count: response.page_count,
+    page_size: response.page_size,
+    products: [],
+  };
+
+  myResponse.products = response.products.map((product) => {
+    return {
+      id: product._id,
+      name: product.product_name,
+    };
+  });
+
+  return myResponse;
+}
+
+type MyProductSearchResponse = {
+  count: number;
+  page: number;
+  page_count: number;
+  page_size: number;
+  products: MyProduct[];
+};
+
+type MyProduct = {
+  id: string;
+  name: string;
+};
+
+
+============================================================
+ARCHIVO: yaak/yaak.ev_6QPULRyNps.yaml
+============================================================
+
+type: environment
+model: environment
+id: ev_6QPULRyNps
+workspaceId: wk_xQLyVQy253
+createdAt: 2026-05-18T21:39:27.413287
+updatedAt: 2026-05-18T21:40:40.181043
+name: Production
+public: true
+base: false
+parentModel: environment
+parentId: null
+variables:
+- enabled: true
+  name: BASE_URL
+  value: https://world.openfoodfacts.org
+  id: Qkn2G7aHjf
+color: var(--danger)
+sortPriority: 0.0
+
+
+============================================================
+ARCHIVO: yaak/yaak.ev_fNvz5AqLuY.yaml
+============================================================
+
+type: environment
+model: environment
+id: ev_fNvz5AqLuY
+workspaceId: wk_xQLyVQy253
+createdAt: 2026-05-18T21:40:20.903054
+updatedAt: 2026-05-18T21:40:54.533525
+name: Staging
+public: true
+base: false
+parentModel: environment
+parentId: null
+variables:
+- enabled: true
+  name: BASE_URL
+  value: https://world.openfoodfacts.net
+  id: dDUFmfaqjR
+color: var(--success)
+sortPriority: 0.0
+
+
+============================================================
+ARCHIVO: yaak/yaak.fl_dK7GJiNgiP.yaml
+============================================================
+
+type: folder
+model: folder
+id: fl_dK7GJiNgiP
+createdAt: 2026-05-18T21:41:10.246521
+updatedAt: 2026-05-18T21:43:51.725616
+workspaceId: wk_xQLyVQy253
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: v3
+sortPriority: 1000.0
+
+
+============================================================
+ARCHIVO: yaak/yaak.fl_DvAr77429K.yaml
+============================================================
+
+type: folder
+model: folder
+id: fl_DvAr77429K
+createdAt: 2026-05-18T21:39:07.866865
+updatedAt: 2026-05-18T21:43:51.723059
+workspaceId: wk_xQLyVQy253
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: v2
+sortPriority: 0.0
+
+
+============================================================
+ARCHIVO: yaak/yaak.fl_FdJnE7o78e.yaml
+============================================================
+
+type: folder
+model: folder
+id: fl_FdJnE7o78e
+createdAt: 2026-06-26T22:02:11.254723
+updatedAt: 2026-06-26T22:02:11.254723
+workspaceId: wk_xQLyVQy253
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: v1
+sortPriority: -1782511331253.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+
+
+============================================================
+ARCHIVO: yaak/yaak.rq_92LY4moEHY.yaml
+============================================================
+
+type: http_request
+model: http_request
+id: rq_92LY4moEHY
+createdAt: 2026-05-18T21:14:29.671362
+updatedAt: 2026-06-26T22:02:29.964970
+workspaceId: wk_xQLyVQy253
+folderId: fl_DvAr77429K
+authentication: {}
+authenticationType: none
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Info de un producto
+sortPriority: 0.0
+url: ${[ BASE_URL ]}/api/v2/product/:code
+urlParameters:
+- enabled: true
+  name: :code
+  value: 3274080005003.json
+  id: WPhfjibP0G
+- enabled: true
+  name: ''
+  value: ''
+  id: YHbBJiajAj
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+
+
+============================================================
+ARCHIVO: yaak/yaak.rq_aS34QxQE2d.yaml
+============================================================
+
+type: http_request
+model: http_request
+id: rq_aS34QxQE2d
+createdAt: 2026-05-18T21:52:45.035311
+updatedAt: 2026-06-26T21:53:22.077057
+workspaceId: wk_xQLyVQy253
+folderId: fl_dK7GJiNgiP
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Info de un producto
+sortPriority: 0.001
+url: ${[ BASE_URL ]}/api/v3/product/:code
+urlParameters:
+- enabled: true
+  name: :code
+  value: '3017620422003'
+  id: dCMCX5KTVF
+- enabled: true
+  name: fields
+  value: abbreviated_product_name,ecoscore_grade,id,image_url,ingredients_text,nutriscore_grade,nutriscore_score,nutriments
+  id: 6UFQigHhuk
+- enabled: true
+  name: ''
+  value: ''
+  id: Xi6XXIFQbm
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+
+
+============================================================
+ARCHIVO: yaak/yaak.rq_FTP3jdnAUT.yaml
+============================================================
+
+type: http_request
+model: http_request
+id: rq_FTP3jdnAUT
+createdAt: 2026-05-18T21:02:32.409365
+updatedAt: 2026-05-18T21:48:32.853407
+workspaceId: wk_xQLyVQy253
+folderId: fl_dK7GJiNgiP
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Buscar taxonomías
+sortPriority: 0.0
+url: ${[ BASE_URL ]}/api/v3/taxonomy_suggestions
+urlParameters:
+- enabled: true
+  name: string
+  value: Beverages
+  id: bZ8nmExynW
+- enabled: true
+  name: tagtype
+  value: categories
+  id: 4yhYdM8ymk
+- enabled: true
+  name: lc
+  value: en
+  id: z8dZX7djtr
+- enabled: true
+  name: limit
+  value: '20'
+  id: HyIARKQic3
+- enabled: true
+  name: ''
+  value: ''
+  id: ARVEuhPj9g
+
+
+============================================================
+ARCHIVO: yaak/yaak.rq_nmLwEFvvUK.yaml
+============================================================
+
+type: http_request
+model: http_request
+id: rq_nmLwEFvvUK
+createdAt: 2026-06-26T22:02:42.330392
+updatedAt: 2026-06-26T23:21:03.319156
+workspaceId: wk_xQLyVQy253
+folderId: fl_FdJnE7o78e
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Buscar productos
+sortPriority: 1000.0
+url: ${[ BASE_URL ]}/cgi/search.pl
+urlParameters:
+- enabled: true
+  name: search_terms
+  value: coke
+  id: 0CcjxuwcPN
+- enabled: true
+  name: search_simple
+  value: '0'
+  id: wn2E5bKMNS
+- enabled: true
+  name: jqm
+  value: '1'
+  id: NVv5AXUFrm
+- enabled: true
+  name: ''
+  value: ''
+  id: 8xEBNeXT9h
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+
+
+============================================================
+ARCHIVO: yaak/yaak.rq_nRty9Duc4F.yaml
+============================================================
+
+type: http_request
+model: http_request
+id: rq_nRty9Duc4F
+createdAt: 2026-05-18T21:28:37.969941
+updatedAt: 2026-06-29T20:56:59.074303
+workspaceId: wk_xQLyVQy253
+folderId: fl_DvAr77429K
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Buscar productos
+sortPriority: 1000.0
+url: ${[ BASE_URL ]}/api/v2/search
+urlParameters:
+- enabled: false
+  name: brands_tags
+  value: ferrero
+  id: ismEUCPaVn
+- enabled: true
+  name: categories_tags
+  value: bevereges
+  id: GDDYRJI3Sm
+- enabled: false
+  name: labels_tags
+  value: organic
+  id: 4JRMAdFpBb
+- enabled: false
+  name: lc
+  value: en
+  id: Kqub0tvntD
+- enabled: true
+  name: fields
+  value: abbreviated_product_name,ecoscore_grade,id,image_url,ingredients_text,nutriscore_grade,nutriscore_score,nutriments
+  id: 2hDHq6xbZ3
+- enabled: true
+  name: page_size
+  value: '5'
+  id: 3SXN4Kqkxc
+- enabled: true
+  name: ''
+  value: ''
+  id: 9c82QJmuwC
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+
+
+============================================================
+ARCHIVO: yaak/yaak.wk_xQLyVQy253.yaml
+============================================================
+
+type: workspace
+model: workspace
+id: wk_xQLyVQy253
+createdAt: 2026-05-18T21:02:26.062091
+updatedAt: 2026-05-18T21:02:26.062091
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: Yaak
+encryptionKeyChallenge: null
+settingValidateCertificates: true
+settingFollowRedirects: true
+settingRequestTimeout: 0
+settingDnsOverrides: []
+
+
+============================================================
+ARCHIVO: .env.local
+============================================================
+
+EXPO_PUBLIC_API_URL=https://world.openfoodfacts.org/api
+
+
+============================================================
+ARCHIVO: app.json
+============================================================
+
+{
+  "expo": {
+    "name": "app-react-native-expo",
+    "slug": "app-react-native-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "appreactnativeexpo",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#208AEF",
+          "android": {
+            "image": "./assets/images/splash-icon.png",
+            "imageWidth": 76
+          }
+        }
+      ],
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
+
+
+============================================================
+ARCHIVO: package.json
+============================================================
+
+{
+  "name": "app-react-native-expo",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "expo start",
+    "reset-project": "node ./scripts/reset-project.js",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "lint": "expo lint"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-navigation/bottom-tabs": "^7.15.5",
+    "@react-navigation/elements": "^2.9.10",
+    "@react-navigation/native": "^7.1.33",
+    "@tanstack/react-query": "^5.101.0",
+    "expo": "~55.0.26",
+    "expo-camera": "~55.0.20",
+    "expo-constants": "~55.0.16",
+    "expo-device": "~55.0.17",
+    "expo-font": "~55.0.8",
+    "expo-glass-effect": "~55.0.11",
+    "expo-image": "~55.0.11",
+    "expo-linear-gradient": "~55.0.14",
+    "expo-linking": "~55.0.15",
+    "expo-router": "~55.0.16",
+    "expo-splash-screen": "~55.0.21",
+    "expo-status-bar": "~55.0.6",
+    "expo-symbols": "~55.0.9",
+    "expo-system-ui": "~55.0.18",
+    "expo-web-browser": "~55.0.16",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.6",
+    "react-native-gesture-handler": "~2.30.0",
+    "react-native-reanimated": "4.2.1",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-screens": "~4.23.0",
+    "react-native-web": "~0.21.0",
+    "react-native-worklets": "0.7.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}
+
+
+============================================================
+ARCHIVO: tsconfig.json
+============================================================
+
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}
+

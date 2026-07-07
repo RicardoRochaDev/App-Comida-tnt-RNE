@@ -1,0 +1,72 @@
+[
+  {
+    "code": "3168930010265",
+    "nombre": "cruesly mélange de noix",
+    "marca": "Quaker",
+    "label": "Sans arômes artificiels, Sans conservateurs, Point Vert, Sans colorants, Sans huile de palme, Nutriscore A, Triman",
+    "categoria": "mueslis, Pépites de céréales aux fruits à coques"
+  },
+  {
+    "code": "3168930010906",
+    "nombre": "Cruesli Chocolat noir",
+    "marca": "Quaker",
+    "label": "No artificial flavors, No preservatives, Green Dot, No palm oil, Nutriscore Grade C, Triman, fr:Chocolat-belge",
+    "categoria": "Breakfast cereals rich in fibre, Cereal clusters with chocolate"
+  },
+  {
+    "code": "3168930009078",
+    "nombre": "Flocons d'avoine complète",
+    "marca": "Quaker",
+    "label": "Sans conservateurs, 100% naturel, Riche en fibres, Sans sucre ajouté, Nutriscore A, Triman",
+    "categoria": "Flocons d'avoine"
+  },
+  {
+    "code": "3168930009795",
+    "nombre": "Muesli Croustillant Noix de pécan & noix du Brésil",
+    "marca": "Quaker",
+    "label": "Sans conservateurs, Point Vert, Sans colorants, Nutriscore A",
+    "categoria": "Mueslis aux fruits à coque"
+  },
+  {
+    "code": "3168930003632",
+    "nombre": "Quaker Oats",
+    "marca": "Quaker",
+    "label": "No preservatives, 100% natural, Green Dot, High fibres, Lowers cholesterol, No added sugar, Nutriscore Grade A, Triman",
+    "categoria": "Rolled oats"
+  },
+  {
+    "code": "3168930010890",
+    "nombre": "Quaker Cruesli Chocolat au lait",
+    "marca": "Quaker",
+    "label": "Sans arômes artificiels, Sans conservateurs, Point Vert, Nutriscore C, Triman",
+    "categoria": "Céréales pour petit déjeuner riches en fibres, Pépites de céréales au chocolat"
+  },
+  {
+    "code": "3168930010869",
+    "nombre": "",
+    "marca": "QUAKER",
+    "label": "No artificial flavors, No preservatives, Green Dot, No palm oil, Nutriscore Grade C, Triman",
+    "categoria": "Mueslis with chocolate, Cereal clusters with chocolate"
+  },
+  {
+    "code": "3168930158158",
+    "nombre": "Cruesli miel et noisettes",
+    "marca": "Cruesli, QUAKER",
+    "label": "Sans conservateurs, Point Vert, Nutriscore B, Triman, en:Point Vert, en:Sans arômes artificiels",
+    "categoria": "Céréales pour petit déjeuner riches en fibres, Pépites de céréales aux fruits à coques"
+  },
+  {
+    "code": "3168930009788",
+    "nombre": "Quaker Cruesli Chocolat noisette",
+    "marca": "Cruesli, PepsiCo, QUAKER, Quarker",
+    "label": "Sans arômes artificiels, Sans conservateurs, Point Vert, Nouveau, Sans colorants, Nutri-Score A/B, Nutriscore B, AB Agriculture Biologique",
+    "categoria": "Céréales pour petit déjeuner riches en fibres, Pépites de céréales au chocolat"
+  },
+  {
+    "code": "5000108478119",
+    "nombre": "Quaker White Oats",
+    "marca": "Quaker",
+    "label": "Sin Etiquetas",
+    "categoria": "Flocons d'avoine"
+  }
+]

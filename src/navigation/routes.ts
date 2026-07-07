@@ -6,6 +6,7 @@ export const ROUTES = {
   CATEGORIA: "/categoria/[id]",
   //DETALLE: "/detalle/[id]",
   DETALLE: "/categoria/detalle/[id]",
+  CAMERA: "/camera",
   //DETALLE: "/categoria/[id]/detalle/[id]",
   //CATEGORIA: "/categoria/[nombre]",
 } as const;

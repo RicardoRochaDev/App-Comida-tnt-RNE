@@ -10,10 +10,6 @@ export default function RootLayout() {
         options={{ headerShown: false, title: "Inicio" }}
       />
       <Tabs.Screen
-        name="favorito"
-        options={{ headerShown: false, title: "Favoritos" }}
-      />
-      <Tabs.Screen
         name="busqueda"
         options={{ headerShown: false, title: "Busqueda" }}
       />
